@@ -11,6 +11,7 @@
     "startButton": "Begin",
     "fullMenuLink": "See the full menu",
     "startOver": "Start over",
+    "brewingText": "Brewing your potion...",
     "resultLead": "The parchment reveals your potion",
     "seeAllLink": "Not your potion? See all four",
     "retakeButton": "Take the quiz again",
@@ -31,7 +32,8 @@
       "image": "lychee-levitation.webp",
       "color": "#f0cfd9",
       "reveal": "shimmer",
-      "effectColor": "#d9b24a"
+      "effectColor": "#d9b24a",
+      "revealColor": "#a9adb6"
     },
     {
       "id": "amortentia",
@@ -42,7 +44,8 @@
       "image": "amortentia.webp",
       "color": "#e8577a",
       "reveal": "bubbles",
-      "effectColor": "#f29bb2"
+      "effectColor": "#f29bb2",
+      "revealColor": "#e45b83"
     },
     {
       "id": "felix-felicis",
@@ -53,7 +56,8 @@
       "image": "felix-felicis.webp",
       "color": "#e0a526",
       "reveal": "embers",
-      "effectColor": "#ff8a2a"
+      "effectColor": "#ff8a2a",
+      "revealColor": "#d4a017"
     },
     {
       "id": "draught-of-living-death",
@@ -64,7 +68,8 @@
       "image": "draught-of-living-death.webp",
       "color": "#2b2a30",
       "reveal": "smoke",
-      "effectColor": "#3a3a42"
+      "effectColor": "#3a3a42",
+      "revealColor": "#141317"
     },
     {
       "id": "dragons-blood",
@@ -76,6 +81,7 @@
       "color": "#8e1b1b",
       "reveal": "embers",
       "effectColor": "#e2452b",
+      "revealColor": "#8e1b1b",
       "secret": true
     }
   ],

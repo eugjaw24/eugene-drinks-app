@@ -13,7 +13,7 @@
   --line: rgba(110, 72, 34, 0.35);
   --font-display: "IM Fell English SC", Georgia, serif;
   --font-body: "EB Garamond", Georgia, serif;
-  --reveal-wash: rgba(43, 26, 14, 0.72);
+  --reveal-wash: rgba(43, 26, 14, 0.62);
 }
 
 /* Parchment: warm base colour, soft light and dark patches, and a fine paper grain
@@ -60,7 +60,72 @@ h1 { letter-spacing: 0.02em; }
   box-shadow: inset 0 0 30px rgba(140, 95, 45, 0.15);
 }
 
-/* Ink spreads with a soft, bleeding edge rather than a hard circle. */
-.reveal-wash {
-  background: radial-gradient(circle at 50% 40%, var(--reveal-wash) 55%, rgba(43, 26, 14, 0) 72%);
+/* Brewing screen: a bubbling cauldron above the "brewing" line, with a soft glow in
+   the drink's colour (--reveal-color, set by the engine) rising from the brew.
+   cauldron.svg animates itself (flames, bubbles, steam). */
+.brewing {
+  display: block;
+  position: relative;
+  padding-top: 250px;
 }
+.brewing::before,
+.brewing::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.brewing::before {
+  top: 40px;
+  width: 200px;
+  height: 180px;
+  background: url("cauldron.svg") center / contain no-repeat;
+  animation: cauldron-in 0.25s ease-out both;
+}
+.brewing::after {
+  top: 45px;
+  width: 150px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--reveal-color, #8a7a66), transparent 70%);
+  filter: blur(8px);
+  opacity: 0;
+  animation: brew-glow 0.8s ease-in-out 0.1s both;
+}
+@keyframes cauldron-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+  to   { opacity: 1; transform: translateX(-50%); }
+}
+@keyframes brew-glow {
+  0%   { opacity: 0; }
+  60%  { opacity: 0.6; }
+  100% { opacity: 0.85; }
+}
+
+/* Result screen: smoke in the drink's colour billows up from where the cauldron
+   was, fills the screen, then thins away as the drink rises out of it.
+   Replaces the engine's plain circle wash. */
+.reveal-wash {
+  background:
+    radial-gradient(circle at 50% 78%, var(--reveal-color, #8a7a66) 0, transparent 24%),
+    radial-gradient(circle at 38% 66%, var(--reveal-color, #8a7a66) 0, transparent 20%),
+    radial-gradient(circle at 62% 64%, var(--reveal-color, #8a7a66) 0, transparent 21%),
+    radial-gradient(circle at 50% 54%, var(--reveal-color, #8a7a66) 0, transparent 22%),
+    radial-gradient(circle at 30% 48%, var(--reveal-color, #8a7a66) 0, transparent 18%),
+    radial-gradient(circle at 70% 46%, var(--reveal-color, #8a7a66) 0, transparent 19%),
+    radial-gradient(circle at 44% 38%, var(--reveal-color, #8a7a66) 0, transparent 20%),
+    radial-gradient(circle at 60% 30%, var(--reveal-color, #8a7a66) 0, transparent 18%),
+    radial-gradient(circle at 26% 26%, var(--reveal-color, #8a7a66) 0, transparent 15%),
+    radial-gradient(circle at 76% 22%, var(--reveal-color, #8a7a66) 0, transparent 16%),
+    radial-gradient(circle at 50% 18%, var(--reveal-color, #8a7a66) 0, transparent 17%);
+  filter: blur(10px);
+  transform-origin: 50% 90%;
+  animation: smoke-billow 1.7s ease-out forwards;
+}
+@keyframes smoke-billow {
+  0%   { opacity: 0;    transform: translateY(30%) scale(0.3); }
+  15%  { opacity: 0.85; }
+  45%  { opacity: 0.85; transform: translateY(0) scale(1.25); }
+  100% { opacity: 0;    transform: translateY(-20%) scale(1.7); }
+}
+

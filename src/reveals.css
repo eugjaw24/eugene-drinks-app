@@ -6,6 +6,25 @@
    A theme sets the wash colour with --reveal-wash. Each drink picks its effect
    with "reveal" in menu.json, and its particle colour with "effectColor". */
 
+/* The short "deciding" beat before the reveal: the line gently pulses. */
+.brewing {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.brewing-text {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--muted);
+  animation: brewing-pulse 0.8s ease-in-out both;
+}
+@keyframes brewing-pulse {
+  0%   { opacity: 0; }
+  40%  { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
 .result { position: relative; }
 
 .reveal-wash {

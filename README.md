@@ -64,7 +64,8 @@ names the position of the problem. `npm test` catches the same mistakes.
 ### text
 
 All the words on the page that are not drinks or questions: `tagline`, `intro`,
-`startButton`, `fullMenuLink`, `startOver`, `resultLead`, `seeAllLink`,
+`startButton`, `fullMenuLink`, `startOver`, `brewingText` (a short line shown for
+0.8 seconds before the reveal; leave it out to skip the pause), `resultLead`, `seeAllLink`,
 `retakeButton`, `menuHeading`, `sortMeButton` (top of the full menu, starts the quiz),
 `yourDrinkHeading` and `otherDrinksHeading` (full menu after a quiz), `hint` (reserved). Example:
 
@@ -100,6 +101,7 @@ Drinks appear on the full menu in the order they are listed here.
 | `color` | Liquid colour of the fallback glass |
 | `reveal` | `fade`, `shimmer`, `bubbles`, `smoke` or `embers` |
 | `effectColor` | Colour of the reveal particles |
+| `revealColor` | Colour the theme uses for its reveal (the potions smoke and cauldron glow); falls back to `color` |
 | `secret` | `true` hides the drink from the menu and the quiz |
 
 ### quiz

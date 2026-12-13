@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180">
+  <!-- A simple generic cauldron that animates itself: flames flicker, bubbles rise
+       and pop above the brew, steam drifts up. Used by theme.css on the "brewing" screen. -->
+  <style>
+    .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 0.35s ease-in-out infinite alternate; }
+    .flame:nth-of-type(2) { animation-delay: 0.12s; }
+    .flame:nth-of-type(3) { animation-delay: 0.22s; }
+    @keyframes flicker { from { transform: scaleY(0.8) scaleX(1.05); } to { transform: scaleY(1.15) scaleX(0.92); } }
+
+    .bubble { fill: #efe6cf; stroke: #3a2e24; stroke-width: 1.5; opacity: 0;
+              transform-box: fill-box; transform-origin: center;
+              animation: rise 0.9s ease-in infinite; }
+    @keyframes rise {
+      0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+      20%  { opacity: 1; }
+      75%  { opacity: 1; transform: translateY(-24px) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.5); }
+    }
+
+    .steam { fill: none; stroke: #8a7a66; stroke-width: 3; stroke-linecap: round; opacity: 0;
+             animation: steam 1.3s ease-out infinite; }
+    @keyframes steam {
+      0%   { opacity: 0; transform: translateY(10px); }
+      30%  { opacity: 0.6; }
+      100% { opacity: 0; transform: translateY(-26px); }
+    }
+  </style>
+
+  <!-- fire -->
+  <g>
+    <path class="flame" d="M78 176 Q70 160 80 146 Q84 158 90 160 Q92 170 78 176 Z" fill="#e8742a"/>
+    <path class="flame" d="M100 177 Q88 158 100 138 Q106 154 112 158 Q114 170 100 177 Z" fill="#f2a33a"/>
+    <path class="flame" d="M122 176 Q112 162 120 148 Q126 158 130 160 Q132 170 122 176 Z" fill="#e8742a"/>
+  </g>
+
+  <!-- legs -->
+  <path d="M58 140 L50 168 M142 140 L150 168" stroke="#2b2420" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- pot -->
+  <path d="M38 82 Q34 150 100 154 Q166 150 162 82 Z" fill="#2e2723"/>
+  <path d="M52 96 Q50 128 76 144" fill="none" stroke="#5a4c42" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- rim and brew -->
+  <ellipse cx="100" cy="82" rx="66" ry="13" fill="#3a312b" stroke="#1f1a17" stroke-width="3"/>
+  <ellipse cx="100" cy="82" rx="57" ry="8" fill="#3d4a33"/>
+
+  <!-- bubbles -->
+  <circle class="bubble" cx="76"  cy="80" r="4"   style="animation-delay: 0s"/>
+  <circle class="bubble" cx="98"  cy="78" r="5.5" style="animation-delay: 0.3s"/>
+  <circle class="bubble" cx="121" cy="80" r="3.5" style="animation-delay: 0.55s"/>
+  <circle class="bubble" cx="88"  cy="81" r="3"   style="animation-delay: 0.7s"/>
+  <circle class="bubble" cx="111" cy="79" r="4.5" style="animation-delay: 0.15s"/>
+
+  <!-- steam -->
+  <path class="steam" d="M80 64 q-7 -9 0 -18 q7 -9 0 -18" style="animation-delay: 0s"/>
+  <path class="steam" d="M100 60 q-7 -9 0 -18 q7 -9 0 -18" style="animation-delay: 0.4s"/>
+  <path class="steam" d="M120 64 q-7 -9 0 -18 q7 -9 0 -18" style="animation-delay: 0.2s"/>
+</svg>

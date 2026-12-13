@@ -10,6 +10,8 @@ const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, 
 // Reveal effects that src/reveals.css knows how to draw. Anything else falls back to "fade".
 const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers'];
 const PARTICLES = 14;
+// How long the "deciding" beat shows before the reveal, when the menu sets text.brewingText.
+const BREWING_MS = 800;
 
 const state = { menu: null, drinks: null, questions: null, depth: null };
 
@@ -102,7 +104,7 @@ function showQuestion(id, step) {
   const q = state.questions.get(id);
   const progress = state.depth ? `Question ${step} of ${state.depth}` : `Question ${step}`;
   const choose = (answer) => () =>
-    answer.drink ? showResult(state.drinks.get(answer.drink)) : showQuestion(answer.next, step + 1);
+    answer.drink ? showBrewing(state.drinks.get(answer.drink)) : showQuestion(answer.next, step + 1);
 
   render(
     el('section', 'question', [
@@ -115,6 +117,24 @@ function showQuestion(id, step) {
       step > 1 && button(t.startOver || 'Start over', 'link', showIntro),
     ]),
   );
+}
+
+// A short pause with a line of text before the reveal, to build a little suspense.
+// Skipped entirely if the menu has no text.brewingText.
+function showBrewing(drink) {
+  const line = text().brewingText;
+  if (!line) return showResult(drink);
+  const section = el('section', 'brewing', el('p', 'brewing-text', line));
+  setRevealColor(section, drink);
+  render(section);
+  setTimeout(() => showResult(drink), BREWING_MS);
+}
+
+// Hand the drink's reveal colour to the theme as the CSS variable --reveal-color,
+// so a theme can tint its reveal (the potions theme colours its smoke with it).
+function setRevealColor(node, drink) {
+  const color = drink.revealColor || drink.color;
+  if (color) node.style.setProperty('--reveal-color', color);
 }
 
 function showResult(drink) {
@@ -133,6 +153,7 @@ function showResult(drink) {
       button(t.retakeButton || 'Take the quiz again', 'link', showIntro),
     ]),
   ]);
+  setRevealColor(section, drink);
   render(section);
 }
 
