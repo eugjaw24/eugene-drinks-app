@@ -144,21 +144,34 @@ h3 { font-size: 1.6rem; }
 .result-lead { color: var(--muted); font-style: italic; margin: 1rem 0; }
 .actions { margin-top: 1.5rem; }
 
-/* Full menu */
-.menu-list { display: grid; gap: 1.5rem; margin: 0 0 2rem; }
+/* Full menu: medium pictures on tight cards, so two drinks show per phone screen. */
+.menu-list { display: grid; gap: 1rem; margin: 0 0 2rem; }
 .drink-card {
-  padding: 1.25rem;
+  padding: 0.75rem 1rem 1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
   text-align: center;
 }
-.drink-card .drink-art { width: min(60%, 14rem); }
-.menu .btn { max-width: 34rem; margin: 0 auto; }
+.drink-card .drink-art { width: min(50%, 11.25rem); margin-bottom: 0.25rem; }
+.drink-card .drink-name { font-size: 1.45rem; margin-bottom: 0.25rem; }
+.drink-card .drink-description { font-size: 1.05rem; line-height: 1.4; }
+.menu .btn { max-width: 34rem; margin: 0 auto 1.5rem; }
+
+/* After a quiz: "Your pick" on top, then the other drinks. */
+.menu-section-heading {
+  text-align: center;
+  font-size: 1.35rem;
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
+.menu-list-picked { max-width: 34rem; margin-inline: auto; }
+.menu-list-picked .drink-card { border: 2px solid var(--accent); }
 
 .error { padding-top: 10vh; }
 .error h1 { font-size: 2rem; }
 
 @media (min-width: 48rem) {
   .menu-list { grid-template-columns: 1fr 1fr; }
+  .menu-list.menu-list-picked { grid-template-columns: 1fr; max-width: 26rem; }
 }

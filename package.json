@@ -5,6 +5,6 @@
   "description": "A general drinks menu with optional quiz, served as a static site.",
   "scripts": {
     "test": "node tests/walk-tree.mjs",
-    "serve": "python3 -m http.server 8000"
+    "serve": "python3 -m http.server 8000 --bind 127.0.0.1"
   }
 }

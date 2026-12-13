@@ -15,7 +15,9 @@
     "seeAllLink": "Not your potion? See all four",
     "retakeButton": "Take the quiz again",
     "menuHeading": "The Potions",
-    "takeQuizButton": "Take the quiz",
+    "sortMeButton": "Can't decide? Sort me",
+    "yourDrinkHeading": "Your potion",
+    "otherDrinksHeading": "Other concoctions",
     "hint": "I open at the close"
   },
 

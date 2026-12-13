@@ -28,10 +28,13 @@ The page loads `menu.json` with `fetch`, which browsers block for files opened
 straight from Finder. Serve the folder instead, from the repo root:
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Then open http://localhost:8000. Stop the server with Ctrl+C.
+
+`--bind 127.0.0.1` keeps the server visible to this Mac only. Without it, any device
+on the same Wi-Fi could open it while it runs.
 
 ## Test the quiz
 
@@ -62,13 +65,16 @@ names the position of the problem. `npm test` catches the same mistakes.
 
 All the words on the page that are not drinks or questions: `tagline`, `intro`,
 `startButton`, `fullMenuLink`, `startOver`, `resultLead`, `seeAllLink`,
-`retakeButton`, `menuHeading`, `takeQuizButton`, `hint` (reserved). Example:
+`retakeButton`, `menuHeading`, `sortMeButton` (top of the full menu, starts the quiz),
+`yourDrinkHeading` and `otherDrinksHeading` (full menu after a quiz), `hint` (reserved). Example:
 
 ```json
 "seeAllLink": "Not your potion? See all four",
 ```
 
 ### drinks
+
+Drinks appear on the full menu in the order they are listed here.
 
 ```json
 {
@@ -115,8 +121,17 @@ leads, change its `next` or `drink`, then run `npm test`.
 The site is served by GitHub Pages from the root of the `main` branch:
 https://eugjaw24.github.io/eugene-drinks-app/
 
-Pushing to `main` updates the live site within a minute or two. The QR code points
-at that URL, so it stays valid as long as the repo name and owner do not change.
+Branches:
+
+- `main` is the live site. Anything pushed to it is live within a minute or two.
+- `develop` is QA. Feature branches merge here first and get tested together.
+- `feature/<name>` branches come off `develop`, one idea each. Test locally, then
+  merge into `develop`. A feature can sit on `develop` while the next one starts.
+
+Release, when everything on `develop` is ready: `git switch main`, `git merge develop`, `git push`.
+
+The QR code points at the live URL, so it stays valid as long as the repo name and
+owner do not change.
 
 To regenerate the QR code:
 

@@ -92,7 +92,7 @@ function showIntro() {
       masthead(),
       t.intro && el('p', 'intro-text', t.intro),
       button(t.startButton || 'Begin', 'btn', () => showQuestion(state.menu.quiz.start, 1)),
-      button(t.fullMenuLink || 'See the full menu', 'link', showMenu),
+      button(t.fullMenuLink || 'See the full menu', 'link', () => showMenu()),
     ]),
   );
 }
@@ -129,27 +129,39 @@ function showResult(drink) {
     art,
     el('div', 'reveal-text', drinkDetails(drink, 'h2')),
     el('div', 'actions reveal-text', [
-      button(t.seeAllLink || 'See the full menu', 'link', showMenu),
+      button(t.seeAllLink || 'See the full menu', 'link', () => showMenu(drink)),
       button(t.retakeButton || 'Take the quiz again', 'link', showIntro),
     ]),
   ]);
   render(section);
 }
 
-function showMenu() {
+// The full menu, in the order drinks are listed in menu.json.
+// With a picked drink (the guest came from a quiz result), that drink gets its own
+// section at the top and the rest follow under a second heading.
+// Without one (the guest came straight here), it is one plain list, with a
+// shortcut into the quiz at the top for guests who cannot decide.
+function showMenu(picked) {
   const t = text();
   const isQuiz = state.menu.settings.mode === 'quiz';
-  const cards = state.menu.drinks
-    .filter((drink) => !drink.secret)
-    .map((drink) => el('article', 'drink-card', [drinkArt(drink), ...drinkDetails(drink, 'h3')]));
+  const visible = state.menu.drinks.filter((drink) => !drink.secret);
+  const card = (drink) => el('article', 'drink-card', [drinkArt(drink), ...drinkDetails(drink, 'h3')]);
+  const startQuiz = () => showQuestion(state.menu.quiz.start, 1);
 
-  render(
-    el('section', 'menu', [
-      masthead(t.menuHeading),
-      el('div', 'menu-list', cards),
-      isQuiz && button(t.takeQuizButton || 'Take the quiz', 'btn', showIntro),
-    ]),
-  );
+  const body = picked
+    ? [
+        el('h2', 'menu-section-heading', t.yourDrinkHeading || 'Your pick'),
+        el('div', 'menu-list menu-list-picked', [card(picked)]),
+        el('h2', 'menu-section-heading', t.otherDrinksHeading || 'Other drinks'),
+        el('div', 'menu-list', visible.filter((drink) => drink.id !== picked.id).map(card)),
+        button(t.retakeButton || 'Take the quiz again', 'link', showIntro),
+      ]
+    : [
+        isQuiz && button(t.sortMeButton || "Can't decide? Take the quiz", 'btn btn-sort', startQuiz),
+        el('div', 'menu-list', visible.map(card)),
+      ];
+
+  render(el('section', picked ? 'menu menu-after-quiz' : 'menu', [masthead(t.menuHeading), ...body]));
 }
 
 function showError(title, messages) {
