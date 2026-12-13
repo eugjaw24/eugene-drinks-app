@@ -1,0 +1,66 @@
+/* Potions theme: aged parchment, iron-gall ink, oxblood accents.
+   Only overrides the variables and a few looks from src/styles.css. */
+
+@import url("https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap");
+
+:root {
+  --bg: #efdfbb;
+  --ink: #3a2616;
+  --muted: #6e5236;
+  --accent: #7b2d1a;
+  --btn-ink: #f7ecd2;
+  --card: rgba(255, 248, 228, 0.5);
+  --line: rgba(110, 72, 34, 0.35);
+  --font-display: "IM Fell English SC", Georgia, serif;
+  --font-body: "EB Garamond", Georgia, serif;
+  --reveal-wash: rgba(43, 26, 14, 0.72);
+}
+
+/* Parchment: warm base colour, soft light and dark patches, and a fine paper grain
+   drawn by an SVG noise filter (no image file needed). */
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 18% 8%, rgba(255, 250, 230, 0.75), transparent 55%),
+    radial-gradient(ellipse at 85% 95%, rgba(150, 100, 45, 0.22), transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Burnt-edge vignette that stays put while the page scrolls. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(105, 62, 25, 0.38) 100%);
+}
+
+h1 { letter-spacing: 0.02em; }
+
+.masthead::after {
+  content: "";
+  display: block;
+  width: 9rem;
+  height: 1px;
+  margin: 1rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--muted), transparent);
+}
+
+.btn {
+  box-shadow: inset 0 0 0 1px rgba(255, 235, 200, 0.25), 0 2px 0 rgba(40, 20, 8, 0.35);
+}
+.btn-answer {
+  border: 3px double var(--line);
+  box-shadow: none;
+}
+
+.drink-card {
+  border: 3px double var(--line);
+  box-shadow: inset 0 0 30px rgba(140, 95, 45, 0.15);
+}
+
+/* Ink spreads with a soft, bleeding edge rather than a hard circle. */
+.reveal-wash {
+  background: radial-gradient(circle at 50% 40%, var(--reveal-wash) 55%, rgba(43, 26, 14, 0) 72%);
+}

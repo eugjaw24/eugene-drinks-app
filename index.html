@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- No maximum-scale or user-scalable=no: guests can still pinch-zoom the page. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Drinks Menu</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="src/reveals.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<!-- data-menu names the folder holding menu.json, theme.css and images/. -->
+<body data-menu="menus/potions">
+  <main id="app" aria-live="polite">
+    <p class="loading">Loading the menu...</p>
+  </main>
+  <noscript><p class="loading">This menu needs JavaScript turned on.</p></noscript>
+</body>
+</html>

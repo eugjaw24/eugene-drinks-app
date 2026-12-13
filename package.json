@@ -1,0 +1,10 @@
+{
+  "name": "eugene-drinks-app",
+  "private": true,
+  "type": "module",
+  "description": "A general drinks menu with optional quiz, served as a static site.",
+  "scripts": {
+    "test": "node tests/walk-tree.mjs",
+    "serve": "python3 -m http.server 8000"
+  }
+}

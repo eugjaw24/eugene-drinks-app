@@ -1,0 +1,164 @@
+/* Base layout for every menu. Mobile first: the default rules are for phones,
+   and the @media block at the end widens things for larger screens.
+   A menu's theme.css restyles the page by overriding the variables below. */
+
+:root {
+  --bg: #faf8f4;
+  --ink: #222;
+  --muted: #666;
+  --accent: #7a4e14;
+  --btn-ink: #fff;
+  --card: #fff;
+  --line: rgba(0, 0, 0, 0.15);
+  --font-body: system-ui, -apple-system, sans-serif;
+  --font-display: Georgia, serif;
+  --radius: 14px;
+  --reveal-wash: rgba(0, 0, 0, 0.5);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+#app {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(2.5rem, env(safe-area-inset-bottom));
+}
+
+/* Quiz screens stay narrow even on desktop; only the full menu widens. */
+.intro, .question, .result, .error { max-width: 34rem; margin: 0 auto; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: normal;
+  line-height: 1.15;
+  margin: 0 0 0.5rem;
+}
+h1 { font-size: clamp(2.2rem, 10vw, 3.2rem); text-align: center; }
+h2 { font-size: clamp(1.8rem, 7.5vw, 2.5rem); }
+h3 { font-size: 1.6rem; }
+[tabindex="-1"]:focus { outline: none; }
+
+.loading { text-align: center; color: var(--muted); margin-top: 30vh; }
+
+.masthead { text-align: center; margin: 1rem 0 2rem; }
+.tagline { color: var(--muted); font-style: italic; margin: 0; }
+.intro { text-align: center; }
+.intro-text { margin: 0 0 2rem; }
+
+/* Buttons: big targets for one hand, often holding a drink. */
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--btn-ink);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom delay on buttons */
+  transition: transform 0.1s;
+}
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible, .link:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.btn-answer {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+}
+
+.link {
+  display: block;
+  margin: 0 auto;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Quiz */
+.question { text-align: center; padding-top: 12vh; }
+.progress {
+  color: var(--muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 0.75rem;
+}
+.answers { margin: 2rem 0 1rem; }
+
+/* Drink art: drawn glass underneath, real image fades in on top. */
+.drink-art {
+  position: relative;
+  width: min(80%, 22rem);
+  aspect-ratio: 1;
+  margin: 0 auto 1rem;
+}
+.drink-glass, .drink-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.drink-img { object-fit: contain; opacity: 0; transition: opacity 0.5s; }
+.drink-glass { color: var(--ink); transition: opacity 0.5s; }
+.has-image .drink-img { opacity: 1; }
+.has-image .drink-glass { opacity: 0; }
+.glass-outline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.glass-liquid { fill: var(--drink-color); opacity: 0.85; }
+
+.drink-name { text-align: center; }
+.traits {
+  color: var(--muted);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.5rem;
+}
+.drink-description { margin: 0 0 0.5rem; }
+.drink-note { color: var(--muted); font-size: 0.9rem; font-style: italic; margin: 0; }
+
+/* Result */
+.result { text-align: center; }
+.result-lead { color: var(--muted); font-style: italic; margin: 1rem 0; }
+.actions { margin-top: 1.5rem; }
+
+/* Full menu */
+.menu-list { display: grid; gap: 1.5rem; margin: 0 0 2rem; }
+.drink-card {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-align: center;
+}
+.drink-card .drink-art { width: min(60%, 14rem); }
+.menu .btn { max-width: 34rem; margin: 0 auto; }
+
+.error { padding-top: 10vh; }
+.error h1 { font-size: 2rem; }
+
+@media (min-width: 48rem) {
+  .menu-list { grid-template-columns: 1fr 1fr; }
+}

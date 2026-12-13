@@ -1,0 +1,138 @@
+{
+  "settings": {
+    "title": "The Potions Menu",
+    "mode": "quiz",
+    "interactive": false
+  },
+
+  "text": {
+    "tagline": "A house of curious potions",
+    "intro": "Answer four questions and the parchment will reveal the potion that suits you.",
+    "startButton": "Begin",
+    "fullMenuLink": "See the full menu",
+    "startOver": "Start over",
+    "resultLead": "The parchment reveals your potion",
+    "seeAllLink": "Not your potion? See all four",
+    "retakeButton": "Take the quiz again",
+    "menuHeading": "The Potions",
+    "takeQuizButton": "Take the quiz",
+    "hint": "I open at the close"
+  },
+
+  "drinks": [
+    {
+      "id": "lychee-levitation",
+      "name": "Lychee Levitation",
+      "description": "Vodka and lychee. A play on the lychee martini.",
+      "traits": ["light", "smooth", "floral", "sweet"],
+      "note": "",
+      "image": "lychee-levitation.webp",
+      "color": "#f0cfd9",
+      "reveal": "shimmer",
+      "effectColor": "#d9b24a"
+    },
+    {
+      "id": "amortentia",
+      "name": "Amortentia",
+      "description": "Gin, guava and hibiscus syrup, topped with sparkling wine. A play on the French 75.",
+      "traits": ["light", "zesty", "bubbly", "romantic"],
+      "note": "",
+      "image": "amortentia.webp",
+      "color": "#e8577a",
+      "reveal": "bubbles",
+      "effectColor": "#f29bb2"
+    },
+    {
+      "id": "felix-felicis",
+      "name": "Felix Felicis",
+      "description": "Aged gold rum, Domaine de Canton, lemon and turmeric. A play on the rum sour.",
+      "traits": ["dark", "zesty", "tart", "spiced"],
+      "note": "",
+      "image": "felix-felicis.webp",
+      "color": "#e0a526",
+      "reveal": "embers",
+      "effectColor": "#ff8a2a"
+    },
+    {
+      "id": "draught-of-living-death",
+      "name": "Draught of Living Death",
+      "description": "Whiskey, Campari, sweet vermouth and activated charcoal. A play on the Boulevardier.",
+      "traits": ["dark", "smooth", "bitter", "mysterious"],
+      "note": "Contains activated charcoal, which may affect absorption of some medications.",
+      "image": "draught-of-living-death.webp",
+      "color": "#2b2a30",
+      "reveal": "smoke",
+      "effectColor": "#3a3a42"
+    },
+    {
+      "id": "dragons-blood",
+      "name": "Dragon's Blood",
+      "description": "A Negroni crossed with an Old Fashioned, with a drop of Sichuan peppercorn infusion.",
+      "traits": ["bitter", "strong", "fiery"],
+      "note": "Tingles and numbs the lips: that's the dragon.",
+      "image": "dragons-blood.webp",
+      "color": "#8e1b1b",
+      "reveal": "embers",
+      "effectColor": "#e2452b",
+      "secret": true
+    }
+  ],
+
+  "quiz": {
+    "start": "q1",
+    "expectEqual": true,
+    "questions": [
+      { "id": "q1", "text": "Dark or light?",
+        "a": { "label": "Dark", "next": "q2-dark" },
+        "b": { "label": "Light", "next": "q2-light" } },
+
+      { "id": "q2-light", "text": "Smooth or zesty?",
+        "a": { "label": "Smooth", "next": "lychee-q3" },
+        "b": { "label": "Zesty", "next": "amortentia-q3" } },
+
+      { "id": "q2-dark", "text": "Smooth or zesty?",
+        "a": { "label": "Smooth", "next": "draught-q3" },
+        "b": { "label": "Zesty", "next": "felix-q3" } },
+
+      { "id": "lychee-q3", "text": "Something gentle, or something with a twist?",
+        "a": { "label": "Something gentle", "next": "lychee-fun" },
+        "b": { "label": "A twist", "next": "lychee-twist" } },
+      { "id": "lychee-twist", "text": "Bubbles or bitterness?",
+        "a": { "label": "Bubbles", "drink": "amortentia" },
+        "b": { "label": "Bitterness", "drink": "draught-of-living-death" } },
+      { "id": "lychee-fun", "text": "Owl or cat?",
+        "a": { "label": "Owl", "drink": "lychee-levitation" },
+        "b": { "label": "Cat", "drink": "lychee-levitation" } },
+
+      { "id": "amortentia-q3", "text": "Follow your heart, or follow a hunch?",
+        "a": { "label": "Follow my heart", "next": "amortentia-fun" },
+        "b": { "label": "Follow a hunch", "next": "amortentia-twist" } },
+      { "id": "amortentia-twist", "text": "Floral or spiced?",
+        "a": { "label": "Floral", "drink": "lychee-levitation" },
+        "b": { "label": "Spiced", "drink": "felix-felicis" } },
+      { "id": "amortentia-fun", "text": "Broomstick or Floo powder?",
+        "a": { "label": "Broomstick", "drink": "amortentia" },
+        "b": { "label": "Floo powder", "drink": "amortentia" } },
+
+      { "id": "draught-q3", "text": "Stay in the shadows, or step somewhere unexpected?",
+        "a": { "label": "Stay in the shadows", "next": "draught-fun" },
+        "b": { "label": "Somewhere unexpected", "next": "draught-twist" } },
+      { "id": "draught-twist", "text": "Sweet or tart?",
+        "a": { "label": "Sweet", "drink": "lychee-levitation" },
+        "b": { "label": "Tart", "drink": "felix-felicis" } },
+      { "id": "draught-fun", "text": "Toad or owl?",
+        "a": { "label": "Toad", "drink": "draught-of-living-death" },
+        "b": { "label": "Owl", "drink": "draught-of-living-death" } },
+
+      { "id": "felix-q3", "text": "Trust your luck, or change your fate?",
+        "a": { "label": "Trust my luck", "next": "felix-fun" },
+        "b": { "label": "Change my fate", "next": "felix-twist" } },
+      { "id": "felix-twist", "text": "Bitter or bubbly?",
+        "a": { "label": "Bitter", "drink": "draught-of-living-death" },
+        "b": { "label": "Bubbly", "drink": "amortentia" } },
+      { "id": "felix-fun", "text": "Sunrise or midnight?",
+        "a": { "label": "Sunrise", "drink": "felix-felicis" },
+        "b": { "label": "Midnight", "drink": "felix-felicis" } }
+    ]
+  }
+}

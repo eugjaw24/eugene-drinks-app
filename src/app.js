@@ -1,0 +1,269 @@
+// Drinks menu engine. Knows nothing about any particular menu: it reads
+// <menu folder>/menu.json, applies <menu folder>/theme.css, and shows either
+// a static menu or a quiz that ends on one drink.
+
+import { validateMenu, indexById, uniformDepth } from './tree.js';
+
+const app = document.getElementById('app');
+const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
+
+// Reveal effects that src/reveals.css knows how to draw. Anything else falls back to "fade".
+const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers'];
+const PARTICLES = 14;
+
+const state = { menu: null, drinks: null, questions: null, depth: null };
+
+start();
+
+async function start() {
+  try {
+    const [menu] = await Promise.all([loadMenu(), loadTheme()]);
+    const { errors } = validateMenu(menu);
+    if (errors.length) return showError('The menu has a problem', errors);
+
+    state.menu = menu;
+    state.drinks = indexById(menu.drinks);
+    document.title = menu.settings.title || document.title;
+    preloadImages(menu.drinks);
+
+    if (menu.settings.mode === 'quiz') {
+      state.questions = indexById(menu.quiz.questions);
+      state.depth = uniformDepth(menu.quiz);
+      showIntro();
+    } else {
+      showMenu();
+    }
+  } catch (err) {
+    showError('The menu could not load', [err.message]);
+  }
+}
+
+// == Loading ==
+
+async function loadMenu() {
+  const url = `${menuBase}/menu.json`;
+  let response;
+  try {
+    response = await fetch(url, { cache: 'no-cache' });
+  } catch {
+    throw new Error(`Could not fetch ${url}. If you opened index.html straight from a folder, run a local web server instead (see README).`);
+  }
+  if (!response.ok) throw new Error(`Could not load ${url} (HTTP ${response.status}).`);
+  const raw = await response.text();
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`menu.json is not valid JSON: ${err.message}`);
+  }
+}
+
+// Add the menu's theme stylesheet and wait for it, so the page never flashes unstyled.
+// A missing theme is not fatal: the base styles still work.
+function loadTheme() {
+  return new Promise((resolve) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `${menuBase}/theme.css`;
+    link.onload = link.onerror = resolve;
+    setTimeout(resolve, 3000);
+    document.head.append(link);
+  });
+}
+
+function imageUrl(drink) {
+  return drink.image ? `${menuBase}/images/${drink.image}` : null;
+}
+
+// Start downloading every drink image now, while the guest answers questions,
+// so the reveal does not wait on the network.
+function preloadImages(drinks) {
+  for (const drink of drinks) {
+    const url = imageUrl(drink);
+    if (url) new Image().src = url;
+  }
+}
+
+// == Views ==
+
+function showIntro() {
+  const t = text();
+  render(
+    el('section', 'intro', [
+      masthead(),
+      t.intro && el('p', 'intro-text', t.intro),
+      button(t.startButton || 'Begin', 'btn', () => showQuestion(state.menu.quiz.start, 1)),
+      button(t.fullMenuLink || 'See the full menu', 'link', showMenu),
+    ]),
+  );
+}
+
+function showQuestion(id, step) {
+  const t = text();
+  const q = state.questions.get(id);
+  const progress = state.depth ? `Question ${step} of ${state.depth}` : `Question ${step}`;
+  const choose = (answer) => () =>
+    answer.drink ? showResult(state.drinks.get(answer.drink)) : showQuestion(answer.next, step + 1);
+
+  render(
+    el('section', 'question', [
+      el('p', 'progress', progress),
+      el('h2', null, q.text),
+      el('div', 'answers', [
+        button(q.a.label, 'btn btn-answer', choose(q.a)),
+        button(q.b.label, 'btn btn-answer', choose(q.b)),
+      ]),
+      step > 1 && button(t.startOver || 'Start over', 'link', showIntro),
+    ]),
+  );
+}
+
+function showResult(drink) {
+  const t = text();
+  const effect = EFFECTS.includes(drink.reveal) ? drink.reveal : 'fade';
+  const art = drinkArt(drink);
+  art.append(effectLayer(drink));
+
+  const section = el('section', `result reveal-${effect}`, [
+    el('div', 'reveal-wash'),
+    el('p', 'result-lead reveal-text', t.resultLead || 'Your drink is'),
+    art,
+    el('div', 'reveal-text', drinkDetails(drink, 'h2')),
+    el('div', 'actions reveal-text', [
+      button(t.seeAllLink || 'See the full menu', 'link', showMenu),
+      button(t.retakeButton || 'Take the quiz again', 'link', showIntro),
+    ]),
+  ]);
+  render(section);
+}
+
+function showMenu() {
+  const t = text();
+  const isQuiz = state.menu.settings.mode === 'quiz';
+  const cards = state.menu.drinks
+    .filter((drink) => !drink.secret)
+    .map((drink) => el('article', 'drink-card', [drinkArt(drink), ...drinkDetails(drink, 'h3')]));
+
+  render(
+    el('section', 'menu', [
+      masthead(t.menuHeading),
+      el('div', 'menu-list', cards),
+      isQuiz && button(t.takeQuizButton || 'Take the quiz', 'btn', showIntro),
+    ]),
+  );
+}
+
+function showError(title, messages) {
+  render(
+    el('section', 'error', [
+      el('h1', null, title),
+      el('ul', null, messages.map((m) => el('li', null, m))),
+    ]),
+  );
+}
+
+// == Pieces ==
+
+function masthead(heading) {
+  const t = text();
+  return el('header', 'masthead', [
+    el('h1', null, heading || state.menu.settings.title || 'Drinks'),
+    !heading && t.tagline && el('p', 'tagline', t.tagline),
+  ]);
+}
+
+function drinkDetails(drink, headingTag) {
+  return [
+    el(headingTag, 'drink-name', drink.name),
+    drink.traits?.length && el('p', 'traits', drink.traits.join(' · ')),
+    drink.description && el('p', 'drink-description', drink.description),
+    drink.note && el('p', 'drink-note', drink.note),
+  ];
+}
+
+// The drink picture. A drawn glass in the drink's colour is always underneath;
+// the real image fades in on top once it loads. If the image is missing it is
+// removed, and if it is slow the glass shows until it arrives.
+function drinkArt(drink) {
+  const art = el('div', 'drink-art');
+  art.style.setProperty('--drink-color', drink.color || '#a07a4a');
+  art.style.setProperty('--effect-color', drink.effectColor || drink.color || '#a07a4a');
+  art.innerHTML = GLASS_SVG;
+
+  const url = imageUrl(drink);
+  if (url) {
+    const img = new Image();
+    img.className = 'drink-img';
+    img.alt = ''; // decorative: the drink name is right below it
+    img.decoding = 'async';
+    img.onload = () => art.classList.add('has-image');
+    img.onerror = () => img.remove();
+    img.src = url;
+    art.append(img);
+  }
+  return art;
+}
+
+// Particles for the reveal effect. Random positions and timings are set as CSS
+// variables; src/reveals.css decides what each effect looks like.
+function effectLayer(drink) {
+  const layer = el('div', 'effect');
+  layer.setAttribute('aria-hidden', 'true');
+  if (!EFFECTS.includes(drink.reveal) || drink.reveal === 'fade') return layer;
+  for (let i = 0; i < PARTICLES; i++) {
+    const p = document.createElement('span');
+    p.style.setProperty('--x', `${rand(8, 92)}%`);
+    p.style.setProperty('--y', `${rand(10, 80)}%`);
+    p.style.setProperty('--s', `${rand(4, 12)}px`);
+    p.style.setProperty('--d', `${rand(0, 2.5)}s`);
+    p.style.setProperty('--drift', `${rand(-30, 30)}px`);
+    layer.append(p);
+  }
+  return layer;
+}
+
+const GLASS_SVG = `
+  <svg class="drink-glass" viewBox="0 0 100 100" aria-hidden="true">
+    <path class="glass-liquid" d="M21 31 Q50 29 79 31 Q77 55 50 57 Q23 55 21 31 Z"/>
+    <path class="glass-outline" d="M16 24 Q50 22 84 24 Q82 59 50 61 Q18 59 16 24 Z"/>
+    <path class="glass-outline" d="M50 61 V84 M34 87 Q50 82 66 87"/>
+  </svg>`;
+
+// == Helpers ==
+
+function text() {
+  return state.menu?.text || {};
+}
+
+// Swap the whole view, move focus to its heading (for screen readers) and scroll to top.
+function render(view) {
+  app.replaceChildren(view);
+  const heading = app.querySelector('h1, h2');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+  window.scrollTo(0, 0);
+}
+
+// Small element builder. Children may be strings, nodes, or false/undefined (skipped).
+function el(tag, className, children) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  const list = Array.isArray(children) ? children : [children];
+  for (const child of list) {
+    if (child === null || child === undefined || child === false || child === 0 || child === '') continue;
+    node.append(child);
+  }
+  return node;
+}
+
+function button(label, className, onClick) {
+  const node = el('button', className, label);
+  node.type = 'button';
+  node.addEventListener('click', onClick);
+  return node;
+}
+
+function rand(min, max) {
+  return (Math.random() * (max - min) + min).toFixed(2);
+}
