@@ -6,13 +6,13 @@
   },
 
   "text": {
-    "tagline": "A house of curious potions",
-    "intro": "Answer four questions and the parchment will reveal the potion that suits you.",
+    "tagline": "A house of potent potions",
+    "intro": "Answer four questions and the cauldron will brew the potion that suits you.",
     "startButton": "Begin",
     "fullMenuLink": "See the full menu",
     "startOver": "Start over",
     "brewingText": "Brewing your potion...",
-    "resultLead": "The parchment reveals your potion",
+    "resultLead": "The cauldron brews your potion",
     "seeAllLink": "Not your potion? See all four",
     "retakeButton": "Take the quiz again",
     "menuHeading": "The Potions",
