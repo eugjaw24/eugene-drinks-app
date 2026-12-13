@@ -9,7 +9,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { validateMenu, walkPaths } from '../src/tree.js';
+import { validateMenu, validateSecret, walkPaths } from '../src/tree.js';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const folder = process.argv[2] || 'menus/potions';
@@ -24,6 +24,11 @@ try {
 
 const { errors } = validateMenu(menu);
 if (errors.length) fail(`menu.json has problems:\n  - ${errors.join('\n  - ')}`);
+
+const secretCheck = validateSecret(menu);
+if (secretCheck.errors.length) fail(`settings.secret has problems:\n  - ${secretCheck.errors.join('\n  - ')}`);
+const secret = menu.settings.secret;
+console.log(secret ? `Secret: ${secret.enabled ? 'on' : 'off'} (drink: ${secret.drink})\n` : 'Secret: not set up\n');
 
 if (menu.settings.mode !== 'quiz') {
   console.log('Static menu: there is no quiz to walk. Menu is valid.');

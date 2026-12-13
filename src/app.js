@@ -1,8 +1,13 @@
 // Drinks menu engine. Knows nothing about any particular menu: it reads
 // <menu folder>/menu.json, applies <menu folder>/theme.css, and shows either
 // a static menu or a quiz that ends on one drink.
+//
+// Optional secret: when settings.secret.enabled is true (or the page address ends
+// in ?secret=on), src/secret.js is loaded and adds a winged ball that can be caught
+// and opened to reveal a secret drink. When the secret is off, that file is never
+// loaded, and if it ever throws an error the engine switches it off and carries on.
 
-import { validateMenu, indexById, uniformDepth } from './tree.js';
+import { validateMenu, validateSecret, indexById, uniformDepth } from './tree.js';
 
 const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
@@ -13,7 +18,15 @@ const PARTICLES = 14;
 // How long the "deciding" beat shows before the reveal, when the menu sets text.brewingText.
 const BREWING_MS = 800;
 
-const state = { menu: null, drinks: null, questions: null, depth: null };
+const state = {
+  menu: null,
+  drinks: null,
+  questions: null,
+  depth: null,
+  secret: null,         // the ball, when the secret is on and loaded
+  lastQuizDrink: null,  // the guest's most recent quiz result, for "Back to the menu"
+  restore: null,        // redraws the screen the ball was caught on, for "Give up"
+};
 
 start();
 
@@ -27,6 +40,7 @@ async function start() {
     state.drinks = indexById(menu.drinks);
     document.title = menu.settings.title || document.title;
     preloadImages(menu.drinks);
+    await startSecret(menu);
 
     if (menu.settings.mode === 'quiz') {
       state.questions = indexById(menu.quiz.questions);
@@ -38,6 +52,59 @@ async function start() {
   } catch (err) {
     showError('The menu could not load', [err.message]);
   }
+}
+
+// == Secret ==
+
+// Is the secret on? The page address wins (?secret=on or ?secret=off), so it can be
+// tested on a phone while the menu file still says off. Otherwise menu.json decides.
+function secretWanted(menu) {
+  const override = new URLSearchParams(location.search).get('secret');
+  if (override === 'on') return true;
+  if (override === 'off') return false;
+  return menu.settings.secret?.enabled === true;
+}
+
+async function startSecret(menu) {
+  if (!secretWanted(menu)) return;
+  const { errors } = validateSecret(menu);
+  if (errors.length) {
+    console.warn('Secret switched off:', errors.join(' '));
+    return;
+  }
+  try {
+    const { createSecret } = await import('./secret.js');
+    state.secret = createSecret({
+      base: menuBase,
+      settings: menu.settings.secret,
+      text,
+      el,
+      button,
+      render,
+      onOpen: () => showResult(state.drinks.get(menu.settings.secret.drink), { secret: true }),
+      onGiveUp: () => (state.restore ? state.restore() : showMenu()),
+      onError: disableSecret,
+    });
+  } catch (err) {
+    disableSecret(err);
+  }
+}
+
+// Tell the ball which stage it is in: "hidden", "background" (faded, untouchable),
+// "catchable" (result screens) or "perched" (full menu: catchable, settles at the top). Any error turns the secret off instead of breaking the page.
+function secretStage(stage) {
+  if (!state.secret) return;
+  try {
+    state.secret.setStage(stage);
+  } catch (err) {
+    disableSecret(err);
+  }
+}
+
+function disableSecret(err) {
+  console.warn('Secret switched off after an error:', err);
+  try { state.secret?.destroy(); } catch { /* already broken */ }
+  state.secret = null;
 }
 
 // == Loading ==
@@ -96,6 +163,7 @@ function showIntro() {
       button(t.startButton || 'Begin', 'btn', () => showQuestion(state.menu.quiz.start, 1)),
       button(t.fullMenuLink || 'See the full menu', 'link', () => showMenu()),
     ]),
+    'background',
   );
 }
 
@@ -116,6 +184,7 @@ function showQuestion(id, step) {
       ]),
       step > 1 && button(t.startOver || 'Start over', 'link', showIntro),
     ]),
+    'background',
   );
 }
 
@@ -137,24 +206,40 @@ function setRevealColor(node, drink) {
   if (color) node.style.setProperty('--reveal-color', color);
 }
 
-function showResult(drink) {
+// A drink's reveal. Options:
+//   animate: false  shows it without replaying the reveal (used by "Give up")
+//   secret: true    the secret drink: its own lead line and links, and no ball
+function showResult(drink, { animate = true, secret = false } = {}) {
   const t = text();
   const effect = EFFECTS.includes(drink.reveal) ? drink.reveal : 'fade';
   const art = drinkArt(drink);
   art.append(effectLayer(drink));
 
-  const section = el('section', `result reveal-${effect}`, [
+  const actions = secret
+    ? [
+        button(t.secretBackLink || 'Back to the menu', 'link', () => showMenu(state.lastQuizDrink)),
+        button(t.retakeButton || 'Take the quiz again', 'link', showIntro),
+      ]
+    : [
+        button(t.seeAllLink || 'See the full menu', 'link', () => showMenu(drink)),
+        button(t.retakeButton || 'Take the quiz again', 'link', showIntro),
+      ];
+  const lead = secret ? t.secretResultLead || t.resultLead : t.resultLead;
+
+  const section = el('section', `result reveal-${effect}${animate ? '' : ' no-reveal'}`, [
     el('div', 'reveal-wash'),
-    el('p', 'result-lead reveal-text', t.resultLead || 'Your drink is'),
+    el('p', 'result-lead reveal-text', lead || 'Your drink is'),
     art,
     el('div', 'reveal-text', drinkDetails(drink, 'h2')),
-    el('div', 'actions reveal-text', [
-      button(t.seeAllLink || 'See the full menu', 'link', () => showMenu(drink)),
-      button(t.retakeButton || 'Take the quiz again', 'link', showIntro),
-    ]),
+    el('div', 'actions reveal-text', actions),
   ]);
   setRevealColor(section, drink);
-  render(section);
+
+  if (!secret) {
+    state.lastQuizDrink = drink;
+    state.restore = () => showResult(drink, { animate: false });
+  }
+  render(section, secret ? 'hidden' : 'catchable');
 }
 
 // The full menu, in the order drinks are listed in menu.json.
@@ -182,7 +267,8 @@ function showMenu(picked) {
         el('div', 'menu-list', visible.map(card)),
       ];
 
-  render(el('section', picked ? 'menu menu-after-quiz' : 'menu', [masthead(t.menuHeading), ...body]));
+  state.restore = () => showMenu(picked);
+  render(el('section', picked ? 'menu menu-after-quiz' : 'menu', [masthead(t.menuHeading), ...body]), 'perched');
 }
 
 function showError(title, messages) {
@@ -268,8 +354,10 @@ function text() {
 }
 
 // Swap the whole view, move focus to its heading (for screen readers) and scroll to top.
-function render(view) {
+// secretBallStage says what the secret ball does on this screen (see secretStage).
+function render(view, secretBallStage = 'hidden') {
   app.replaceChildren(view);
+  secretStage(secretBallStage);
   const heading = app.querySelector('h1, h2');
   if (heading) {
     heading.tabIndex = -1;

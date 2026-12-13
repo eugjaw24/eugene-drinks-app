@@ -2,7 +2,7 @@
   "settings": {
     "title": "The Potions Menu",
     "mode": "quiz",
-    "interactive": false
+    "secret": { "enabled": false, "drink": "dragons-blood" }
   },
 
   "text": {
@@ -19,7 +19,10 @@
     "sortMeButton": "Can't decide? Sort me",
     "yourDrinkHeading": "Your potion",
     "otherDrinksHeading": "Other concoctions",
-    "hint": "I open at the close"
+    "hint": "I open at the close",
+    "giveUpLink": "Give up",
+    "secretResultLead": "You found the secret potion",
+    "secretBackLink": "Back to the menu"
   },
 
   "drinks": [

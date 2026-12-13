@@ -91,6 +91,23 @@ function validateQuiz(quiz, drinks) {
   return errors;
 }
 
+// Check settings.secret. Kept apart from validateMenu on purpose: a broken secret
+// only switches the ball off in the app, it never stops the menu from loading.
+// tests/walk-tree.mjs still reports these errors.
+export function validateSecret(menu) {
+  const secret = menu.settings?.secret;
+  if (!secret) return { errors: [] };
+  const errors = [];
+  if (typeof secret.enabled !== 'boolean') {
+    errors.push('settings.secret.enabled must be true or false.');
+  }
+  const drink = (menu.drinks || []).find((d) => d.id === secret.drink);
+  if (!secret.drink) errors.push('settings.secret.drink must name the secret drink\'s id.');
+  else if (!drink) errors.push(`settings.secret.drink is "${secret.drink}", which is not a drink id.`);
+  else if (!drink.secret) errors.push(`Drink "${secret.drink}" needs "secret": true so it stays off the menu.`);
+  return { errors };
+}
+
 // Every route through the quiz: [{ answers: [{ question, label }], drink }].
 // Assumes the menu already passed validateMenu.
 export function walkPaths(quiz) {

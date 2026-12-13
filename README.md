@@ -14,6 +14,8 @@ src/app.js              engine: loads a menu, shows the quiz, result and full me
 src/tree.js             menu and quiz rules, shared by the app and the test
 src/styles.css          base layout (mobile first)
 src/reveals.css         reveal effects: fade, shimmer, bubbles, smoke, embers
+src/secret.js           optional secret ball (loaded only when the secret is on)
+src/secret.css          its styles (also loaded only when the secret is on)
 menus/potions/
   menu.json             everything you edit: settings, text, drinks, quiz
   theme.css             parchment look
@@ -59,7 +61,34 @@ names the position of the problem. `npm test` catches the same mistakes.
 | --- | --- |
 | `title` | Page title and main heading |
 | `mode` | `"quiz"` (quiz first, then full menu) or `"static"` (full menu only) |
-| `interactive` | Reserved for the secret-drink feature; does nothing yet |
+| `secret` | The secret ball: `{ "enabled": true, "drink": "<secret drink id>" }` (see below) |
+
+### The secret ball
+
+With `settings.secret.enabled` set to `true`, a small winged ball flutters around
+the page:
+
+- **Quiz screens:** small and faded near the edges. It cannot be touched, so it never
+  blocks an answer.
+- **A drink result:** bigger, slower and pulsing. Tapping it catches it.
+- **The full menu:** the same, but after about 2.5 seconds it settles in a strip at the
+  top of the page and hovers there, so it never covers the menu text.
+- **Secret screen:** the ball, large, with the `hint` text. Pinching it apart (or holding
+  it for 2 seconds) opens it and reveals the secret drink. "Give up" goes back.
+- **After the secret drink:** "Back to the menu" returns to the guest's quiz result and
+  the ball can be caught again. The secret drink never appears on the menu.
+
+**Turning it off:** set `"enabled": false`. The ball's code is then never loaded, so
+the site behaves exactly as it did without it. If the ball ever hits an error while on,
+it switches itself off and the rest of the page keeps working.
+
+**Trying it without turning it on for everyone:** add `?secret=on` to the address,
+for example `https://eugjaw24.github.io/eugene-drinks-app/?secret=on`. That visit gets
+the ball even while `enabled` is `false`. `?secret=off` does the opposite.
+
+The secret drink must exist in `drinks` with `"secret": true`. `npm test` checks this.
+Ball images (optional, in `images/`): `ball.webp`, `wing-left.webp`, `wing-right.webp`.
+Until they exist, a drawn placeholder ball is used.
 
 ### text
 
@@ -67,7 +96,9 @@ All the words on the page that are not drinks or questions: `tagline`, `intro`,
 `startButton`, `fullMenuLink`, `startOver`, `brewingText` (a short line shown for
 0.8 seconds before the reveal; leave it out to skip the pause), `resultLead`, `seeAllLink`,
 `retakeButton`, `menuHeading`, `sortMeButton` (top of the full menu, starts the quiz),
-`yourDrinkHeading` and `otherDrinksHeading` (full menu after a quiz), `hint` (reserved). Example:
+`yourDrinkHeading` and `otherDrinksHeading` (full menu after a quiz), and for the
+secret ball: `hint` (text under the big ball), `giveUpLink`, `secretResultLead`,
+`secretBackLink`. Example:
 
 ```json
 "seeAllLink": "Not your potion? See all four",

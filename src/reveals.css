@@ -144,6 +144,11 @@
   to   { background-position: -50% 0; }
 }
 
+/* Showing a result again without replaying its reveal (after "Give up" on the secret). */
+.result.no-reveal .reveal-wash { display: none; }
+.result.no-reveal .drink-art,
+.result.no-reveal .reveal-text { animation: none; }
+
 /* Phones with "Reduce Motion" turned on get a simple fade and no particles. */
 @media (prefers-reduced-motion: reduce) {
   .reveal-wash, .effect { display: none; }
