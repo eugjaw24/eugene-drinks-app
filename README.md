@@ -14,7 +14,7 @@ src/app.js              engine: loads a menu, shows the quiz, result and full me
 src/tree.js             menu and quiz rules, shared by the app and the test
 src/glasses.js          the drawn glasses (coupe, martini, flute and so on)
 src/styles.css          base layout (mobile first)
-src/reveals.css         reveal effects: fade, shimmer, bubbles, smoke, embers, float, hearts, leap, wither
+src/reveals.css         reveal effects: fade, shimmer, bubbles, smoke, embers, float, hearts, leap, wither, dragon
 src/secret.js           optional secret ball (loaded only when the secret is on)
 src/secret.css          its styles (also loaded only when the secret is on)
 menus/potions/
@@ -133,7 +133,7 @@ Drinks appear on the full menu in the order they are listed here.
 | `glass` | Drawn glass shape: `coupe` (the default), `martini`, `flute`, `nick-and-nora`, `rocks` or `highball`. `npm test` catches a misspelling; on the page a misspelling falls back to the coupe. |
 | `image` | Optional picture inside `images/`; it replaces the drawn glass once it loads |
 | `color` | Liquid colour of the fallback glass |
-| `reveal` | `fade`, `shimmer`, `bubbles`, `smoke`, `embers`, `float`, `hearts`, `leap` or `wither` |
+| `reveal` | `fade`, `shimmer`, `bubbles`, `smoke`, `embers`, `float`, `hearts`, `leap`, `wither` or `dragon` |
 | `floaters` | For `float` only: pictures in `images/` that hover and bob above the glass, left to right, e.g. `["lychee-peeled.svg", "lychee-unpeeled.svg", "lychee-peeled.svg"]` |
 | `fizz` | `true` adds small bubbles rising through the drink in its glass on the reveal (for sparkling drinks) |
 | `effectColor` | Colour of the reveal particles (for `float`, the sparkles around the floaters) |

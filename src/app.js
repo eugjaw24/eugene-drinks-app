@@ -14,7 +14,7 @@ const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
 
 // Reveal effects that src/reveals.css knows how to draw. Anything else falls back to "fade".
-const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts', 'leap', 'wither'];
+const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts', 'leap', 'wither', 'dragon'];
 const PARTICLES = 14;
 // How long the "deciding" beat shows before the reveal, when the menu sets text.brewingText.
 const BREWING_MS = 800;
@@ -336,6 +336,7 @@ function effectLayer(drink) {
   if (drink.reveal === 'hearts') return heartsLayer(layer, drink);
   if (drink.reveal === 'leap') return leapLayer(layer, drink);
   if (drink.reveal === 'wither') return witherLayer(layer, drink);
+  if (drink.reveal === 'dragon') return dragonLayer(layer, drink);
   for (let i = 0; i < PARTICLES; i++) {
     const p = document.createElement('span');
     p.style.setProperty('--x', `${rand(8, 92)}%`);
@@ -453,6 +454,54 @@ function witherLayer(layer, drink) {
     fleck.style.setProperty('--fy', `${rand(8, 22)}px`);
     fleck.style.setProperty('--s', `${rand(2.5, 4.5)}px`);
     layer.append(fleck);
+  }
+  return layer;
+}
+
+// The "dragon" reveal: a wide wall of flames roars up across the drink, and a
+// dragon made of fire rises up out of it head first, then body, then tail. It
+// glows and flickers for a moment, then bursts into embers that drift away.
+// Every piece shares one loop (see reveals.css). The fire runs from gold at the
+// top to the drink's effectColor at the bottom.
+const DRAGON_PATH =
+  'M80 120 Q70 100 74 80 L70 74 Q50 68 40 58 L36 66 Q30 52 22 50 L22 58 Q14 42 10 22 ' +
+  'Q40 30 70 58 Q72 46 76 38 Q78 26 88 18 L86 8 L94 15 L108 18 L111 25 L96 27 Q88 31 86 40 ' +
+  'Q88 48 90 58 Q120 32 150 24 Q142 42 140 58 L134 52 Q128 62 120 64 L118 58 Q104 70 88 74 ' +
+  'Q92 96 84 110 Z';
+const DRAGON_FLAMES = 5;
+const DRAGON_EMBERS = 14;
+let dragonCount = 0;
+function dragonLayer(layer, drink) {
+  layer.style.setProperty('--surface', `${glassSurface(drink.glass)}%`);
+  const id = `dragon-fire-${++dragonCount}`;
+  // The stage hides whatever part of the dragon is still below the fire line,
+  // so the dragon appears to climb out of the flames.
+  const stage = el('div', 'dragon-stage');
+  const dragon = el('div', 'dragon');
+  dragon.innerHTML =
+    `<svg viewBox="0 0 160 124"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">` +
+    '<stop offset="0%" class="fire-top"/><stop offset="100%" class="fire-bottom"/></linearGradient></defs>' +
+    `<path fill="url(#${id})" d="${DRAGON_PATH}"/></svg>`;
+  stage.append(dragon);
+  layer.append(stage);
+  // A wall of flames across the middle of the drink, tallest in the centre, in
+  // front of the dragon.
+  const middle = (DRAGON_FLAMES - 1) / 2;
+  for (let i = 0; i < DRAGON_FLAMES; i++) {
+    const flame = el('span', 'flame');
+    flame.style.setProperty('--x', `${(40 + (i * 20) / (DRAGON_FLAMES - 1) + Number(rand(-1.5, 1.5))).toFixed(1)}%`);
+    flame.style.setProperty('--s', `${(30 - Math.abs(i - middle) * 3.5 + Number(rand(-2, 2))).toFixed(1)}px`);
+    flame.style.setProperty('--flick', `${rand(0.18, 0.32)}s`);
+    layer.append(flame);
+  }
+  for (let i = 0; i < DRAGON_EMBERS; i++) {
+    const ember = el('span', 'dragon-ember');
+    ember.style.setProperty('--x', `${rand(28, 72)}%`);
+    ember.style.setProperty('--up', `${rand(25, 95)}px`); // where in the dragon it starts
+    ember.style.setProperty('--rise', `${rand(40, 80)}px`);
+    ember.style.setProperty('--drift', `${rand(-25, 25)}px`);
+    ember.style.setProperty('--s', `${rand(3, 6)}px`);
+    layer.append(ember);
   }
   return layer;
 }
