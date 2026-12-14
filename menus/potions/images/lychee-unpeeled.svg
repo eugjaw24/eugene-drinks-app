@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- An unpeeled lychee: bumpy pinkish-red skin and a small stem. -->
+  <circle cx="50" cy="54" r="40" fill="#cf4a5a"/>
+  <g fill="none" stroke="#9c2a3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 40 l5 -5 l5 5"/><path d="M48 32 l5 -5 l5 5"/><path d="M64 42 l5 -5 l5 5"/>
+    <path d="M22 58 l5 -5 l5 5"/><path d="M40 52 l5 -5 l5 5"/><path d="M58 58 l5 -5 l5 5"/>
+    <path d="M30 74 l5 -5 l5 5"/><path d="M48 70 l5 -5 l5 5"/><path d="M66 74 l5 -5 l5 5"/>
+  </g>
+  <ellipse cx="36" cy="36" rx="8" ry="5" fill="#ffffff" opacity="0.35" transform="rotate(-30 36 36)"/>
+  <circle cx="50" cy="54" r="40" fill="none" stroke="#3a2616" stroke-width="4"/>
+  <path d="M50 14 Q52 8 57 6" fill="none" stroke="#3a2616" stroke-width="4" stroke-linecap="round"/>
+</svg>

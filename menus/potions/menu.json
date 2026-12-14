@@ -35,8 +35,9 @@
       "note": "",
       "image": "lychee-levitation.webp",
       "color": "#f0cfd9",
-      "reveal": "shimmer",
-      "effectColor": "#d9b24a",
+      "reveal": "float",
+      "floaters": ["lychee-peeled.svg", "lychee-unpeeled.svg", "lychee-peeled.svg"],
+      "effectColor": "#9aa0ab",
       "revealColor": "#a9adb6"
     },
     {

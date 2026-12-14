@@ -8,13 +8,13 @@
 // loaded, and if it ever throws an error the engine switches it off and carries on.
 
 import { validateMenu, validateSecret, validateGlasses, indexById, uniformDepth } from './tree.js';
-import { glassSvg } from './glasses.js';
+import { glassSvg, glassRim } from './glasses.js';
 
 const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
 
 // Reveal effects that src/reveals.css knows how to draw. Anything else falls back to "fade".
-const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers'];
+const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float'];
 const PARTICLES = 14;
 // How long the "deciding" beat shows before the reveal, when the menu sets text.brewingText.
 const BREWING_MS = 800;
@@ -332,6 +332,7 @@ function effectLayer(drink) {
   const layer = el('div', 'effect');
   layer.setAttribute('aria-hidden', 'true');
   if (!EFFECTS.includes(drink.reveal) || drink.reveal === 'fade') return layer;
+  if (drink.reveal === 'float') return floatLayer(layer, drink);
   for (let i = 0; i < PARTICLES; i++) {
     const p = document.createElement('span');
     p.style.setProperty('--x', `${rand(8, 92)}%`);
@@ -339,6 +340,42 @@ function effectLayer(drink) {
     p.style.setProperty('--s', `${rand(4, 12)}px`);
     p.style.setProperty('--d', `${rand(0, 2.5)}s`);
     p.style.setProperty('--drift', `${rand(-30, 30)}px`);
+    layer.append(p);
+  }
+  return layer;
+}
+
+// The "float" reveal: the pictures listed in the drink's "floaters" hover in a
+// row just above the rim of its glass, each bobbing out of step with the others,
+// with a few sparkles in the drink's effectColor twinkling around them.
+const FLOAT_SPARKLES = 6;
+// Seconds for one rise (or fall) of each floater. Different speeds keep them out
+// of step with each other; more floaters than speeds reuse the list.
+const BOB_SPEEDS = [1.1, 1.7, 1.4, 1.9, 1.25];
+function floatLayer(layer, drink) {
+  const floaters = Array.isArray(drink.floaters) ? drink.floaters : [];
+  const rim = glassRim(drink.glass);
+  layer.style.setProperty('--rim', `${rim}%`);
+  floaters.forEach((file, i) => {
+    const img = new Image();
+    img.className = 'floater';
+    img.alt = '';
+    img.src = `${menuBase}/images/${file}`;
+    img.onerror = () => img.remove();
+    const offset = i - (floaters.length - 1) / 2; // -1, 0, 1 for three floaters
+    img.style.setProperty('--x', `${50 + offset * 18}%`);
+    img.style.setProperty('--lift', `${offset === 0 ? 5 : 0}%`); // the middle one sits a little higher
+    img.style.setProperty('--bob', `${BOB_SPEEDS[i % BOB_SPEEDS.length]}s`);
+    img.style.setProperty('--phase', `${-rand(0, 2)}s`); // a negative delay starts mid-bob
+    img.style.setProperty('--amp', `${rand(10, 16)}px`);
+    layer.append(img);
+  });
+  for (let i = 0; i < FLOAT_SPARKLES; i++) {
+    const p = document.createElement('span');
+    p.style.setProperty('--x', `${rand(25, 75)}%`);
+    p.style.setProperty('--y', `${rand(Math.max(0, rim - 20), rim)}%`);
+    p.style.setProperty('--s', `${rand(4, 9)}px`);
+    p.style.setProperty('--d', `${rand(0, 2.5)}s`);
     layer.append(p);
   }
   return layer;
