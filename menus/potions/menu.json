@@ -2,7 +2,7 @@
   "settings": {
     "title": "The Potions Menu",
     "mode": "quiz",
-    "secret": { "enabled": false, "drink": "dragons-blood" }
+    "secret": { "enabled": true, "drink": "dragons-blood" }
   },
 
   "text": {
