@@ -8,13 +8,13 @@
 // loaded, and if it ever throws an error the engine switches it off and carries on.
 
 import { validateMenu, validateSecret, validateGlasses, indexById, uniformDepth } from './tree.js';
-import { glassSvg, glassRim } from './glasses.js';
+import { glassSvg, glassRim, glassSurface } from './glasses.js';
 
 const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
 
 // Reveal effects that src/reveals.css knows how to draw. Anything else falls back to "fade".
-const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts'];
+const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts', 'leap'];
 const PARTICLES = 14;
 // How long the "deciding" beat shows before the reveal, when the menu sets text.brewingText.
 const BREWING_MS = 800;
@@ -334,6 +334,7 @@ function effectLayer(drink) {
   if (!EFFECTS.includes(drink.reveal) || drink.reveal === 'fade') return layer;
   if (drink.reveal === 'float') return floatLayer(layer, drink);
   if (drink.reveal === 'hearts') return heartsLayer(layer, drink);
+  if (drink.reveal === 'leap') return leapLayer(layer, drink);
   for (let i = 0; i < PARTICLES; i++) {
     const p = document.createElement('span');
     p.style.setProperty('--x', `${rand(8, 92)}%`);
@@ -395,6 +396,40 @@ function heartsLayer(layer, drink) {
     p.style.setProperty('--drift', `${rand(-70, 70)}px`);
     p.style.setProperty('--tilt', `${rand(-25, 25)}deg`);
     layer.append(p);
+  }
+  return layer;
+}
+
+// The "leap" reveal: droplets in the drink's colour leap out of the liquid in
+// small arcs and, where each lands back in, an outlined four-leaf clover in the
+// effectColor grows from the splash and sinks into the drink. A droplet and its clover share
+// one loop, so the clover always appears the moment that droplet lands.
+const LEAP_DROPS = 3;
+function leapLayer(layer, drink) {
+  layer.style.setProperty('--surface', `${glassSurface(drink.glass)}%`);
+  for (let i = 0; i < LEAP_DROPS; i++) {
+    const x = rand(40, 60);
+    const dx = rand(28, 45) * (Math.random() < 0.5 ? -1 : 1);
+    const timing = {
+      '--x': `${x}%`,
+      '--dx': `${dx}px`,
+      '--d': `${rand(0, 3)}s`,
+      // The droplet flies in the first 35% of the loop (about 1.2 to 1.6 s) and
+      // the clover takes the slower rest.
+      '--cycle': `${rand(3.4, 4.6)}s`,
+    };
+    const drop = document.createElement('span');
+    drop.className = 'drop';
+    for (const [k, v] of Object.entries(timing)) drop.style.setProperty(k, v);
+    drop.style.setProperty('--h', `${rand(50, 80)}px`);
+    layer.append(drop);
+
+    const clover = document.createElement('span');
+    clover.className = 'clover';
+    for (const [k, v] of Object.entries(timing)) clover.style.setProperty(k, v);
+    clover.style.setProperty('--cx', `${rand(-8, 8)}px`);
+    clover.style.setProperty('--spin', `${rand(-50, 50)}deg`);
+    layer.append(clover);
   }
   return layer;
 }

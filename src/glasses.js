@@ -55,6 +55,11 @@ export const GLASSES = {
 
 export const GLASS_NAMES = Object.keys(GLASSES);
 
+// Height of the liquid's surface, from the top of the glass's 100 x 100 box.
+export function glassSurface(name) {
+  return (GLASSES[name] || GLASSES[DEFAULT_GLASS]).depth[0];
+}
+
 // Height of a glass's top edge, from the top of its 100 x 100 box.
 export function glassRim(name) {
   return (GLASSES[name] || GLASSES[DEFAULT_GLASS]).rim;
