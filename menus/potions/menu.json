@@ -49,7 +49,8 @@
       "note": "",
       "image": "amortentia.webp",
       "color": "#e8577a",
-      "reveal": "bubbles",
+      "reveal": "hearts",
+      "fizz": true,
       "effectColor": "#f29bb2",
       "revealColor": "#e45b83"
     },

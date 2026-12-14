@@ -14,7 +14,7 @@ const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
 
 // Reveal effects that src/reveals.css knows how to draw. Anything else falls back to "fade".
-const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float'];
+const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts'];
 const PARTICLES = 14;
 // How long the "deciding" beat shows before the reveal, when the menu sets text.brewingText.
 const BREWING_MS = 800;
@@ -216,7 +216,7 @@ function setRevealColor(node, drink) {
 function showResult(drink, { animate = true, secret = false } = {}) {
   const t = text();
   const effect = EFFECTS.includes(drink.reveal) ? drink.reveal : 'fade';
-  const art = drinkArt(drink);
+  const art = drinkArt(drink, { fizz: drink.fizz === true });
   art.append(effectLayer(drink));
 
   const actions = secret
@@ -306,11 +306,11 @@ function drinkDetails(drink, headingTag) {
 // The drink picture. A drawn glass in the drink's colour is always underneath;
 // the real image fades in on top once it loads. If the image is missing it is
 // removed, and if it is slow the glass shows until it arrives.
-function drinkArt(drink) {
+function drinkArt(drink, { fizz = false } = {}) {
   const art = el('div', 'drink-art');
   art.style.setProperty('--drink-color', drink.color || '#a07a4a');
   art.style.setProperty('--effect-color', drink.effectColor || drink.color || '#a07a4a');
-  art.innerHTML = glassSvg(drink.glass);
+  art.innerHTML = glassSvg(drink.glass, { fizz });
 
   const url = imageUrl(drink);
   if (url) {
@@ -333,6 +333,7 @@ function effectLayer(drink) {
   layer.setAttribute('aria-hidden', 'true');
   if (!EFFECTS.includes(drink.reveal) || drink.reveal === 'fade') return layer;
   if (drink.reveal === 'float') return floatLayer(layer, drink);
+  if (drink.reveal === 'hearts') return heartsLayer(layer, drink);
   for (let i = 0; i < PARTICLES; i++) {
     const p = document.createElement('span');
     p.style.setProperty('--x', `${rand(8, 92)}%`);
@@ -376,6 +377,23 @@ function floatLayer(layer, drink) {
     p.style.setProperty('--y', `${rand(Math.max(0, rim - 20), rim)}%`);
     p.style.setProperty('--s', `${rand(4, 9)}px`);
     p.style.setProperty('--d', `${rand(0, 2.5)}s`);
+    layer.append(p);
+  }
+  return layer;
+}
+
+// The "hearts" reveal: small hearts bubble up out of the top of the glass,
+// spreading a little as they rise and fade.
+function heartsLayer(layer, drink) {
+  layer.style.setProperty('--rim', `${glassRim(drink.glass)}%`);
+  for (let i = 0; i < PARTICLES; i++) {
+    const p = document.createElement('span');
+    p.className = 'heart';
+    p.style.setProperty('--x', `${rand(40, 60)}%`);
+    p.style.setProperty('--s', `${rand(11, 20)}px`);
+    p.style.setProperty('--d', `${rand(0, 3)}s`);
+    p.style.setProperty('--drift', `${rand(-70, 70)}px`);
+    p.style.setProperty('--tilt', `${rand(-25, 25)}deg`);
     layer.append(p);
   }
   return layer;
