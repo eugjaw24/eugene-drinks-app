@@ -9,7 +9,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { validateMenu, validateSecret, walkPaths } from '../src/tree.js';
+import { validateMenu, validateSecret, validateGlasses, walkPaths } from '../src/tree.js';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const folder = process.argv[2] || 'menus/potions';
@@ -24,6 +24,9 @@ try {
 
 const { errors } = validateMenu(menu);
 if (errors.length) fail(`menu.json has problems:\n  - ${errors.join('\n  - ')}`);
+
+const glassCheck = validateGlasses(menu);
+if (glassCheck.errors.length) fail(`Glass problems:\n  - ${glassCheck.errors.join('\n  - ')}`);
 
 const secretCheck = validateSecret(menu);
 if (secretCheck.errors.length) fail(`settings.secret has problems:\n  - ${secretCheck.errors.join('\n  - ')}`);

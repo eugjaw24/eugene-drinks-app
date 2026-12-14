@@ -7,7 +7,8 @@
 // and opened to reveal a secret drink. When the secret is off, that file is never
 // loaded, and if it ever throws an error the engine switches it off and carries on.
 
-import { validateMenu, validateSecret, indexById, uniformDepth } from './tree.js';
+import { validateMenu, validateSecret, validateGlasses, indexById, uniformDepth } from './tree.js';
+import { glassSvg } from './glasses.js';
 
 const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
@@ -35,6 +36,9 @@ async function start() {
     const [menu] = await Promise.all([loadMenu(), loadTheme()]);
     const { errors } = validateMenu(menu);
     if (errors.length) return showError('The menu has a problem', errors);
+    // A misspelled glass is not worth stopping the menu for: it falls back to the coupe.
+    const glassErrors = validateGlasses(menu).errors;
+    if (glassErrors.length) console.warn('Glass problems (using the coupe instead):', glassErrors.join(' '));
 
     state.menu = menu;
     state.drinks = indexById(menu.drinks);
@@ -306,7 +310,7 @@ function drinkArt(drink) {
   const art = el('div', 'drink-art');
   art.style.setProperty('--drink-color', drink.color || '#a07a4a');
   art.style.setProperty('--effect-color', drink.effectColor || drink.color || '#a07a4a');
-  art.innerHTML = GLASS_SVG;
+  art.innerHTML = glassSvg(drink.glass);
 
   const url = imageUrl(drink);
   if (url) {
@@ -339,13 +343,6 @@ function effectLayer(drink) {
   }
   return layer;
 }
-
-const GLASS_SVG = `
-  <svg class="drink-glass" viewBox="0 0 100 100" aria-hidden="true">
-    <path class="glass-liquid" d="M21 31 Q50 29 79 31 Q77 55 50 57 Q23 55 21 31 Z"/>
-    <path class="glass-outline" d="M16 24 Q50 22 84 24 Q82 59 50 61 Q18 59 16 24 Z"/>
-    <path class="glass-outline" d="M50 61 V84 M34 87 Q50 82 66 87"/>
-  </svg>`;
 
 // == Helpers ==
 

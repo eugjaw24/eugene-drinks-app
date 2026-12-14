@@ -12,6 +12,7 @@ The first menu is the potions party menu in `menus/potions`.
 index.html              entry page; data-menu="menus/potions" picks the menu folder
 src/app.js              engine: loads a menu, shows the quiz, result and full menu
 src/tree.js             menu and quiz rules, shared by the app and the test
+src/glasses.js          the drawn glasses (coupe, martini, flute and so on)
 src/styles.css          base layout (mobile first)
 src/reveals.css         reveal effects: fade, shimmer, bubbles, smoke, embers
 src/secret.js           optional secret ball (loaded only when the secret is on)
@@ -112,6 +113,7 @@ Drinks appear on the full menu in the order they are listed here.
 {
   "id": "amortentia",
   "name": "Amortentia",
+  "glass": "flute",
   "description": "Gin, guava and hibiscus syrup, topped with sparkling wine.",
   "traits": ["light", "zesty", "bubbly", "romantic"],
   "note": "",
@@ -128,7 +130,8 @@ Drinks appear on the full menu in the order they are listed here.
 | `name`, `description` | Shown on the result and the menu card |
 | `traits` | Small words under the name; use `[]` for none |
 | `note` | Small italic warning or aside; `""` for none |
-| `image` | Filename inside `images/` |
+| `glass` | Drawn glass shape: `coupe` (the default), `martini`, `flute`, `nick-and-nora`, `rocks` or `highball`. `npm test` catches a misspelling; on the page a misspelling falls back to the coupe. |
+| `image` | Optional picture inside `images/`; it replaces the drawn glass once it loads |
 | `color` | Liquid colour of the fallback glass |
 | `reveal` | `fade`, `shimmer`, `bubbles`, `smoke` or `embers` |
 | `effectColor` | Colour of the reveal particles |

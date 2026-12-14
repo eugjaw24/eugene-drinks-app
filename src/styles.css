@@ -128,6 +128,7 @@ h3 { font-size: 1.6rem; }
 .has-image .drink-glass { opacity: 0; }
 .glass-outline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .glass-liquid { fill: var(--drink-color); opacity: 0.85; }
+.glass-ice { fill: #fff; fill-opacity: 0.35; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
 
 .drink-name { text-align: center; }
 .traits {

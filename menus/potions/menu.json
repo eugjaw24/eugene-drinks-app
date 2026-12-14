@@ -29,6 +29,7 @@
     {
       "id": "lychee-levitation",
       "name": "Lychee Levitation",
+      "glass": "martini",
       "description": "Vodka and lychee. A play on the lychee martini.",
       "traits": ["light", "smooth", "floral", "sweet"],
       "note": "",
@@ -41,6 +42,7 @@
     {
       "id": "amortentia",
       "name": "Amortentia",
+      "glass": "flute",
       "description": "Gin, guava and hibiscus syrup, topped with sparkling wine. A play on the French 75.",
       "traits": ["light", "zesty", "bubbly", "romantic"],
       "note": "",
@@ -53,6 +55,7 @@
     {
       "id": "felix-felicis",
       "name": "Felix Felicis",
+      "glass": "coupe",
       "description": "Aged gold rum, Domaine de Canton, lemon and turmeric. A play on the rum sour.",
       "traits": ["dark", "zesty", "tart", "spiced"],
       "note": "",
@@ -65,6 +68,7 @@
     {
       "id": "draught-of-living-death",
       "name": "Draught of Living Death",
+      "glass": "nick-and-nora",
       "description": "Whiskey, Campari, sweet vermouth and activated charcoal. A play on the Boulevardier.",
       "traits": ["dark", "smooth", "bitter", "mysterious"],
       "note": "Contains activated charcoal, which may affect absorption of some medications.",
@@ -77,6 +81,7 @@
     {
       "id": "dragons-blood",
       "name": "Dragon's Blood",
+      "glass": "rocks",
       "description": "A Negroni crossed with an Old Fashioned, with a drop of Sichuan peppercorn infusion.",
       "traits": ["bitter", "strong", "fiery"],
       "note": "Tingles and numbs the lips: that's the dragon.",

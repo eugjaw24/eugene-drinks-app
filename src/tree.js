@@ -5,6 +5,8 @@
 // An answer either points to the next question ("next": "<question id>")
 // or ends the quiz on a drink ("drink": "<drink id>").
 
+import { GLASS_NAMES } from './glasses.js';
+
 export const MODES = ['static', 'quiz'];
 const ANSWER_KEYS = ['a', 'b'];
 
@@ -105,6 +107,18 @@ export function validateSecret(menu) {
   if (!secret.drink) errors.push('settings.secret.drink must name the secret drink\'s id.');
   else if (!drink) errors.push(`settings.secret.drink is "${secret.drink}", which is not a drink id.`);
   else if (!drink.secret) errors.push(`Drink "${secret.drink}" needs "secret": true so it stays off the menu.`);
+  return { errors };
+}
+
+// Check each drink's "glass" name. Kept separate from validateMenu for the same
+// reason as validateSecret: in the app a bad name only falls back to the coupe.
+export function validateGlasses(menu) {
+  const errors = [];
+  for (const drink of menu.drinks || []) {
+    if (drink.glass !== undefined && !GLASS_NAMES.includes(drink.glass)) {
+      errors.push(`Drink "${drink.id}" has glass "${drink.glass}"; use one of: ${GLASS_NAMES.join(', ')}.`);
+    }
+  }
   return { errors };
 }
 
