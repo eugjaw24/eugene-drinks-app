@@ -14,7 +14,7 @@ const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
 
 // Reveal effects that src/reveals.css knows how to draw. Anything else falls back to "fade".
-const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts', 'leap'];
+const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts', 'leap', 'wither'];
 const PARTICLES = 14;
 // How long the "deciding" beat shows before the reveal, when the menu sets text.brewingText.
 const BREWING_MS = 800;
@@ -335,6 +335,7 @@ function effectLayer(drink) {
   if (drink.reveal === 'float') return floatLayer(layer, drink);
   if (drink.reveal === 'hearts') return heartsLayer(layer, drink);
   if (drink.reveal === 'leap') return leapLayer(layer, drink);
+  if (drink.reveal === 'wither') return witherLayer(layer, drink);
   for (let i = 0; i < PARTICLES; i++) {
     const p = document.createElement('span');
     p.style.setProperty('--x', `${rand(8, 92)}%`);
@@ -430,6 +431,28 @@ function leapLayer(layer, drink) {
     clover.style.setProperty('--cx', `${rand(-8, 8)}px`);
     clover.style.setProperty('--spin', `${rand(-50, 50)}deg`);
     layer.append(clover);
+  }
+  return layer;
+}
+
+// The "wither" reveal: a green leaf flutters down onto the drink. Where it
+// touches, a ripple spreads; the leaf curls, browns and darkens, then crumbles
+// into a few ash flecks (in the effectColor) that sink away. One leaf at a time,
+// on a loop.
+const ASH_FLECKS = 5;
+function witherLayer(layer, drink) {
+  layer.style.setProperty('--surface', `${glassSurface(drink.glass)}%`);
+  const leaf = el('span', 'leaf');
+  leaf.innerHTML =
+    '<svg viewBox="0 0 24 24"><path class="leaf-body" d="M12 2 C19 6 20 14 12 22 C4 14 5 6 12 2 Z"/>' +
+    '<path class="leaf-vein" d="M12 4 V21 M12 10 L16 7 M12 14 L8 11 M12 17 L15.5 14.5"/></svg>';
+  layer.append(leaf, el('span', 'ripple'));
+  for (let i = 0; i < ASH_FLECKS; i++) {
+    const fleck = el('span', 'ash');
+    fleck.style.setProperty('--fx', `${rand(-16, 16)}px`);
+    fleck.style.setProperty('--fy', `${rand(8, 22)}px`);
+    fleck.style.setProperty('--s', `${rand(2.5, 4.5)}px`);
+    layer.append(fleck);
   }
   return layer;
 }

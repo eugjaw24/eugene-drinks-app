@@ -76,8 +76,8 @@
       "note": "Contains activated charcoal, which may affect absorption of some medications.",
       "image": "draught-of-living-death.webp",
       "color": "#2b2a30",
-      "reveal": "smoke",
-      "effectColor": "#3a3a42",
+      "reveal": "wither",
+      "effectColor": "#9a948a",
       "revealColor": "#141317"
     },
     {
