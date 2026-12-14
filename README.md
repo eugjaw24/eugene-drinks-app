@@ -20,7 +20,7 @@ src/secret.css          its styles (also loaded only when the secret is on)
 menus/potions/
   menu.json             everything you edit: settings, text, drinks, quiz
   theme.css             parchment look
-  images/               drink artwork (see images/README.md)
+  images/               pictures: the floating lychees, optional photos (see images/README.md)
   qr.png                QR code pointing at the live site
 tests/walk-tree.mjs     walks every quiz path and counts results per drink
 ```
@@ -117,9 +117,9 @@ Drinks appear on the full menu in the order they are listed here.
   "description": "Gin, guava and hibiscus syrup, topped with sparkling wine.",
   "traits": ["light", "zesty", "bubbly", "romantic"],
   "note": "",
-  "image": "amortentia.webp",
   "color": "#e8577a",
-  "reveal": "bubbles",
+  "reveal": "hearts",
+  "fizz": true,
   "effectColor": "#f29bb2"
 }
 ```
