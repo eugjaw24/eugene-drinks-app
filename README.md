@@ -133,9 +133,9 @@ Drinks appear on the full menu in the order they are listed here.
 | `glass` | Drawn glass shape: `coupe` (the default), `martini`, `flute`, `nick-and-nora`, `rocks` or `highball`. `npm test` catches a misspelling; on the page a misspelling falls back to the coupe. |
 | `image` | Optional picture inside `images/`; it replaces the drawn glass once it loads |
 | `color` | Liquid colour of the fallback glass |
-| `reveal` | `fade`, `shimmer`, `bubbles`, `smoke`, `embers`, `float`, `hearts`, `leap`, `wither` or `dragon` |
+| `reveal` | `fade`, `shimmer`, `bubbles`, `smoke`, `embers`, `float`, `hearts`, `leap`, `wither` or `dragon`. On the full menu, `float`, `hearts`, `leap` and `wither` also show a still frame of the effect on the drink's card; the others show just the glass |
 | `floaters` | For `float` only: pictures in `images/` that hover and bob above the glass, left to right, e.g. `["lychee-peeled.svg", "lychee-unpeeled.svg", "lychee-peeled.svg"]` |
-| `fizz` | `true` adds small bubbles rising through the drink in its glass on the reveal (for sparkling drinks) |
+| `fizz` | `true` adds small bubbles rising through the drink in its glass on the reveal, and still ones on its menu card (for sparkling drinks) |
 | `effectColor` | Colour of the reveal particles (for `float`, the sparkles around the floaters) |
 | `revealColor` | Colour the theme uses for its reveal (the potions smoke and cauldron glow); falls back to `color` |
 | `secret` | `true` hides the drink from the menu and the quiz |

@@ -68,6 +68,7 @@ export function glassRim(name) {
 // The SVG markup for a glass. An unknown name falls back to the default glass,
 // so a typo in menu.json never breaks the page (npm test reports it instead).
 // With fizz: true, small bubbles rise through the liquid (clipped to its shape).
+// With fizz: 'still', the bubbles sit fixed at spread-out heights (menu cards).
 const FIZZ_BUBBLES = 7;
 let clipCount = 0;
 export function glassSvg(name, { fizz = false } = {}) {
@@ -75,14 +76,22 @@ export function glassSvg(name, { fizz = false } = {}) {
   const outline = glass.outline.map((d) => `<path class="glass-outline" d="${d}"/>`).join('');
   const extra = glass.extra ? `<path class="glass-ice" d="${glass.extra}"/>` : '';
   return `<svg class="drink-glass" viewBox="0 0 100 100" aria-hidden="true">` +
-    `<path class="glass-liquid" d="${glass.liquid}"/>${fizz ? fizzBubbles(glass) : ''}${extra}${outline}</svg>`;
+    `<path class="glass-liquid" d="${glass.liquid}"/>${fizz ? fizzBubbles(glass, fizz === 'still') : ''}${extra}${outline}</svg>`;
 }
 
-function fizzBubbles(glass) {
+// Still bubbles: fixed spots across the liquid, as [x, share of the depth, radius].
+const STILL_FIZZ = [[46, 0.2, 0.9], [53, 0.38, 0.7], [48, 0.55, 1], [55, 0.7, 0.8], [50, 0.85, 0.6]];
+
+function fizzBubbles(glass, still = false) {
   const id = `liquid-clip-${++clipCount}`;
   const [top, bottom] = glass.depth;
   let bubbles = '';
-  for (let i = 0; i < FIZZ_BUBBLES; i++) {
+  if (still) {
+    for (const [x, share, r] of STILL_FIZZ) {
+      bubbles += `<circle class="fizz still-fizz" cx="${x}" cy="${(top + (bottom - top) * share).toFixed(1)}" r="${r}"/>`;
+    }
+  }
+  for (let i = 0; i < (still ? 0 : FIZZ_BUBBLES); i++) {
     const x = (40 + Math.random() * 20).toFixed(1);
     const r = (0.5 + Math.random() * 0.6).toFixed(2);
     const delay = (Math.random() * 2.5).toFixed(2);

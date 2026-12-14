@@ -255,7 +255,7 @@ function showMenu(picked) {
   const t = text();
   const isQuiz = state.menu.settings.mode === 'quiz';
   const visible = state.menu.drinks.filter((drink) => !drink.secret);
-  const card = (drink) => el('article', 'drink-card', [drinkArt(drink), ...drinkDetails(drink, 'h3')]);
+  const card = (drink) => el('article', 'drink-card', [cardArt(drink), ...drinkDetails(drink, 'h3')]);
   const startQuiz = () => showQuestion(state.menu.quiz.start, 1);
 
   const body = picked
@@ -441,12 +441,13 @@ function leapLayer(layer, drink) {
 // into a few ash flecks (in the effectColor) that sink away. One leaf at a time,
 // on a loop.
 const ASH_FLECKS = 5;
+const LEAF_SVG =
+  '<svg viewBox="0 0 24 24"><path class="leaf-body" d="M12 2 C19 6 20 14 12 22 C4 14 5 6 12 2 Z"/>' +
+  '<path class="leaf-vein" d="M12 4 V21 M12 10 L16 7 M12 14 L8 11 M12 17 L15.5 14.5"/></svg>';
 function witherLayer(layer, drink) {
   layer.style.setProperty('--surface', `${glassSurface(drink.glass)}%`);
   const leaf = el('span', 'leaf');
-  leaf.innerHTML =
-    '<svg viewBox="0 0 24 24"><path class="leaf-body" d="M12 2 C19 6 20 14 12 22 C4 14 5 6 12 2 Z"/>' +
-    '<path class="leaf-vein" d="M12 4 V21 M12 10 L16 7 M12 14 L8 11 M12 17 L15.5 14.5"/></svg>';
+  leaf.innerHTML = LEAF_SVG;
   layer.append(leaf, el('span', 'ripple'));
   for (let i = 0; i < ASH_FLECKS; i++) {
     const fleck = el('span', 'ash');
@@ -505,6 +506,81 @@ function dragonLayer(layer, drink) {
   }
   return layer;
 }
+
+// == Menu card stills ==
+// A menu card shows one frozen, hand-placed moment of its drink's reveal, built
+// from the same shapes as the animation. Positions are in % of the square art
+// box, which matches the glass drawing's 100 x 100 units, so "rim" and "surface"
+// line up with the glass. Effects without a still here show just the glass.
+
+function cardArt(drink) {
+  const still = STILLS[drink.reveal];
+  const art = drinkArt(drink, { fizz: drink.fizz === true ? 'still' : false });
+  if (!still) return art;
+  const layer = el('div', `still still-${drink.reveal}`);
+  layer.setAttribute('aria-hidden', 'true');
+  for (const piece of still(drink)) layer.append(piece);
+  art.classList.add('has-still');
+  art.append(layer);
+  return art;
+}
+
+// One positioned piece: x, y (its centre) and size, in % of the art box.
+function stillPiece(className, x, y, size, turn = 0) {
+  const p = el('span', className);
+  p.style.setProperty('--x', `${x}%`);
+  p.style.setProperty('--y', `${y}%`);
+  p.style.setProperty('--size', `${size}%`);
+  p.style.setProperty('--turn', `${turn}deg`);
+  return p;
+}
+
+const STILLS = {
+  // The floaters in their arc just above the rim, with two sparkles.
+  float(drink) {
+    const rim = glassRim(drink.glass);
+    const floaters = Array.isArray(drink.floaters) ? drink.floaters : [];
+    const pieces = floaters.map((file, i) => {
+      const offset = i - (floaters.length - 1) / 2;
+      const p = stillPiece('still-floater', 50 + offset * 18, rim - 9 - (offset === 0 ? 4 : 0), 14);
+      const img = new Image();
+      img.alt = '';
+      img.src = `${menuBase}/images/${file}`;
+      img.onerror = () => img.remove();
+      p.append(img);
+      return p;
+    });
+    return [...pieces, stillPiece('still-sparkle', 24, rim - 13, 6), stillPiece('still-sparkle', 77, rim - 8, 5)];
+  },
+  // Hearts fanning up out of the glass.
+  hearts(drink) {
+    const rim = glassRim(drink.glass);
+    return [
+      [50, rim - 4, 9, -8], [42, rim - 11, 8, 12], [58, rim - 14, 9, -15],
+      [46, rim - 21, 7, 8], [55, rim - 26, 7.5, -10],
+    ].map(([x, y, size, turn]) => stillPiece('still-heart', x, y, size, turn));
+  },
+  // Three droplets at different points of their leaps (all clear of the rim),
+  // each with a clover settling in the drink below it.
+  leap(drink) {
+    const surface = glassSurface(drink.glass);
+    return [
+      stillPiece('still-drop', 34, surface - 13, 5),
+      stillPiece('still-drop', 58, surface - 21, 5.5),
+      stillPiece('still-drop', 71, surface - 16, 4.5),
+      stillPiece('still-clover', 35, surface + 7, 10, -15),
+      stillPiece('still-clover', 52, surface + 13, 11, 20),
+      stillPiece('still-clover', 66, surface + 6, 9, 40),
+    ];
+  },
+  // The leaf lying on the surface, half withered, inside its ripple.
+  wither(drink) {
+    const surface = glassSurface(drink.glass);
+    const leaf = stillPiece('still-leaf', 50, surface, 20, 80);
+    leaf.innerHTML = LEAF_SVG;
+    return [stillPiece('still-ripple', 50, surface, 36), leaf];
+  },
+};
 
 // == Helpers ==
 
