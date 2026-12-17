@@ -13,8 +13,9 @@ index.html              entry page; data-menu="menus/potions" picks the menu fol
 src/app.js              engine: loads a menu, shows the quiz, result and full menu
 src/tree.js             menu and quiz rules, shared by the app and the test
 src/glasses.js          the drawn glasses (coupe, martini, flute and so on)
+src/hoard.js            the drawn scene for the "hoard" reveal (use it with the rocks-large-ice glass)
 src/styles.css          base layout (mobile first)
-src/reveals.css         reveal effects: fade, shimmer, bubbles, smoke, embers, float, hearts, leap, wand, dragon
+src/reveals.css         reveal effects: fade, shimmer, bubbles, smoke, embers, float, hearts, leap, wand, hoard, dragon
 src/secret.js           optional secret ball (loaded only when the secret is on)
 src/secret.css          its styles (also loaded only when the secret is on)
 menus/potions/
@@ -131,10 +132,10 @@ Drinks appear on the full menu in the order they are listed here.
 | `name`, `description` | Shown on the result and the menu card |
 | `traits` | Small words under the name; use `[]` for none |
 | `note` | Small italic warning or aside; `""` for none |
-| `glass` | Drawn glass shape: `coupe` (the default), `martini`, `flute`, `nick-and-nora`, `rocks` or `highball`. `npm test` catches a misspelling; on the page a misspelling falls back to the coupe. |
+| `glass` | Drawn glass shape: `coupe` (the default), `martini`, `flute`, `nick-and-nora`, `rocks`, `rocks-large-ice` or `highball`. `npm test` catches a misspelling; on the page a misspelling falls back to the coupe. |
 | `image` | Optional picture inside `images/`; it replaces the drawn glass once it loads |
 | `color` | Liquid colour of the fallback glass |
-| `reveal` | `fade`, `shimmer`, `bubbles`, `smoke`, `embers`, `float`, `hearts`, `leap`, `wand` or `dragon`. On the full menu, `float`, `hearts`, `leap` and `wand` also show a still frame of the effect on the drink's card; the others show just the glass |
+| `reveal` | `fade`, `shimmer`, `bubbles`, `smoke`, `embers`, `float`, `hearts`, `leap`, `wand`, `hoard` or `dragon`. On the full menu, `float`, `hearts`, `leap`, `wand` and `hoard` also show a still frame of the effect on the drink's card; the others show just the glass |
 | `floaters` | For `float` only: pictures in `images/` that hover and bob above the glass, left to right, e.g. `["lychee-peeled.svg", "lychee-unpeeled.svg", "lychee-peeled.svg"]` |
 | `fizz` | `true` adds small bubbles rising through the drink in its glass on the reveal, and still ones on its menu card (for sparkling drinks) |
 | `effectColor` | Colour of the reveal particles (for `float`, the sparkles around the floaters) |

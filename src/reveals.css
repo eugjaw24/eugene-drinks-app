@@ -375,6 +375,94 @@
 .no-reveal .wand-glow { animation: wand-breathe 2.4s ease-in-out infinite alternate; }
 .result.no-reveal.reveal-wand .mote { animation-delay: var(--d); }
 
+/* Hoard: a small thief runs in from the left on all fours, steals the pile of coins
+   one by one, climbs the glass and leans over the rim, takes the coin off the ice,
+   then leaps out and runs off to the right. One 8.8s story, played once, leaving
+   just the drink. Shared beats:
+     0 to 38%    runs in; the four pile coins go
+     39 to 66%   climbs the side of the glass and tips over the rim
+     69 to 74%   the coin on the ice goes
+     76 to 80%   it looks up to check the coast is clear
+     82 to 100%  leaps over the far rim and runs off
+   Transforms in px are the scene's own units (100 to the width of the art). The
+   thief's position is the point on the ground between its feet. */
+.hoard { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hoard path, .hoard ellipse { stroke: var(--ink, #3a2616); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.hoard .coin-face { fill: #efc14a; }
+.hoard .coin-edge { fill: #b98420; }
+.hoard .fur-top { stop-color: #a08a73; }
+.hoard .fur-mid { stop-color: #7d6753; }
+.hoard .fur-low { stop-color: #56453a; }
+.hoard .fur-near { fill: #66533f; }
+.hoard .fur-far { fill: #463629; }
+.hoard .fur-tick { fill: none; stroke: #56453a; stroke-width: 0.7; }
+.hoard .bill { fill: #c79a78; }
+.hoard .bill-line { fill: none; stroke-width: 0.6; }
+.hoard .eye { fill: #21160d; }
+.hoard .eye-light { fill: #fff; }
+.thief { transform: translate(23px, 35px) rotate(22deg); }
+.thief-size { transform: scale(0.85); }
+
+.result.reveal-hoard { --heist: 8.8s; }
+.result.reveal-hoard .drink-art { margin-top: 2.5rem; }
+.reveal-hoard .effect .thief { animation: thief-path var(--heist) linear 1.2s both; }
+@keyframes thief-path {
+  0%          { opacity: 0; transform: translate(-50px, 88px); }
+  1%          { opacity: 1; }
+  9%, 15%     { transform: translate(-25px, 88px); }
+  18%, 38.5%  { transform: translate(-14px, 88px); }
+  45.5%       { transform: translate(8px, 88px) rotate(-8deg); }
+  50%         { transform: translate(20px, 76px) rotate(-74deg); }
+  58%         { transform: translate(21px, 48px) rotate(-86deg); }
+  62.5%       { transform: translate(22px, 33px) rotate(-38deg); }
+  67%, 74%    { transform: translate(26px, 38px) rotate(38deg); }
+  76%, 80%    { transform: translate(23px, 35px) rotate(10deg); }
+  82%         { transform: translate(21px, 36px) rotate(2deg); animation-timing-function: ease-out; }
+  86.5%       { transform: translate(54px, 20px) rotate(0deg); animation-timing-function: ease-in; }
+  90.5%       { transform: translate(88px, 70px) rotate(36deg); }
+  92%         { transform: translate(98px, 88px) rotate(0deg); }
+  99.5%       { opacity: 1; transform: translate(158px, 88px) rotate(0deg); }
+  100%        { opacity: 0; transform: translate(158px, 88px) rotate(0deg); }
+}
+/* The legs always swing; --stride sets how far, so it can stand still too. */
+@property --stride { syntax: "<number>"; inherits: true; initial-value: 0; }
+.reveal-hoard .effect .thief-size { animation: thief-stride var(--heist) linear 1.2s both; }
+@keyframes thief-stride {
+  0%, 8%      { --stride: 1; }
+  9%, 15%     { --stride: 0; }
+  16%, 17%    { --stride: 1; }
+  18%, 38.5%  { --stride: 0; }
+  40%, 65%    { --stride: 1; }
+  67%, 82%    { --stride: 0; }
+  84%, 90%    { --stride: 0.5; }
+  92%, 100%   { --stride: 1; }
+}
+.leg { transform: rotate(calc(var(--swing, 0) * var(--stride) * 28deg)); transform-origin: 0 -6px; }
+@property --swing { syntax: "<number>"; inherits: false; initial-value: 0; }
+.reveal-hoard .leg-a { animation: leg-swing 0.17s ease-in-out infinite alternate; }
+.reveal-hoard .leg-b { animation: leg-swing 0.17s ease-in-out infinite alternate-reverse; }
+@keyframes leg-swing { from { --swing: -1; } to { --swing: 1; } }
+
+.reveal-hoard .pile-coin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pile-steal 0.5s ease-in-out calc(1.2s + var(--heist) * 0.09 + var(--n) * 0.62s) both;
+}
+@keyframes pile-steal {
+  0%   { opacity: 1; transform: none; }
+  45%  { opacity: 1; transform: translateY(-6px) rotate(-14deg); }
+  90%  { opacity: 1; transform: translate(var(--tx), var(--ty)) rotate(10deg) scale(0.45); }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+}
+.reveal-hoard .effect .ice-coin { transform-origin: 46px 44px; animation: ice-steal var(--heist) ease-in-out 1.2s both; }
+@keyframes ice-steal {
+  0%, 69%     { opacity: 1; transform: none; }
+  72.5%       { opacity: 1; transform: translateY(-2px) rotate(-16deg) scale(0.5); }
+  73.5%, 100% { opacity: 0; transform: translateY(-2px) scale(0.2); }
+}
+/* Shown again without its reveal: the heist is over. */
+.no-reveal .thief, .no-reveal .pile-coin, .no-reveal .ice-coin { display: none; }
+
 /* Dragon: a wall of flames roars up across the drink and a dragon of fire climbs
    out of it head first, glows, then bursts into embers. One 7s loop:
      0-8%    the flames grow on the surface
@@ -565,4 +653,7 @@
   .reveal-wash, .effect, .result .fizz, .result.reveal-wand::after { display: none; }
   .result.reveal-wand .glass-liquid, .result.reveal-wand .spread { animation: none; }
   .result .drink-art, .result .reveal-text { animation: fade-in 0.4s ease both; }
+  /* The hoard scene is part of the picture, so it stays, without moving. */
+  .reveal-hoard .effect { display: block; }
+  .result.reveal-hoard .effect * { animation: none; }
 }

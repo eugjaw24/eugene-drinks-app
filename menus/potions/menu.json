@@ -79,12 +79,12 @@
     {
       "id": "nutty-niffler",
       "name": "The Nutty Niffler",
-      "glass": "rocks",
+      "glass": "rocks-large-ice",
       "description": "Rye, pecan praline, black walnut and chocolate bitters.",
       "traits": ["dark", "rich", "nutty", "dessert-like"],
       "note": "Contains tree nuts (pecan, walnut).",
-      "color": "#8a4f22",
-      "reveal": "shimmer",
+      "color": "#b5651d",
+      "reveal": "hoard",
       "effectColor": "#c8962a",
       "revealColor": "#7a4a22"
     },

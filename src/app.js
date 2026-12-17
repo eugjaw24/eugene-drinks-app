@@ -9,12 +9,13 @@
 
 import { validateMenu, validateSecret, validateGlasses, indexById, uniformDepth } from './tree.js';
 import { glassSvg, glassRim, glassMiddle, glassSurface } from './glasses.js';
+import { hoardScene } from './hoard.js';
 
 const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
 
 // Reveal effects that src/reveals.css knows how to draw. Anything else falls back to "fade".
-const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts', 'leap', 'wand', 'dragon'];
+const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts', 'leap', 'wand', 'hoard', 'dragon'];
 const PARTICLES = 14;
 // How long the "deciding" beat shows before the reveal, when the menu sets text.brewingText.
 const BREWING_MS = 800;
@@ -336,6 +337,12 @@ function effectLayer(drink) {
   if (drink.reveal === 'hearts') return heartsLayer(layer, drink);
   if (drink.reveal === 'leap') return leapLayer(layer, drink);
   if (drink.reveal === 'wand') return wandLayer(layer, drink);
+  if (drink.reveal === 'hoard') {
+    // A small thief runs in, steals a pile of coins, climbs the glass to take
+    // the one on the ice, and leaps off (see src/hoard.js).
+    layer.innerHTML = hoardScene();
+    return layer;
+  }
   if (drink.reveal === 'dragon') return dragonLayer(layer, drink);
   for (let i = 0; i < PARTICLES; i++) {
     const p = document.createElement('span');
@@ -577,6 +584,12 @@ const STILLS = {
       stillPiece('still-clover', 52, surface + 13, 11, 20),
       stillPiece('still-clover', 66, surface + 6, 9, 40),
     ];
+  },
+  // The thief perched on the rim, eyeing the coin on the ice.
+  hoard() {
+    const scene = el('div', 'still-scene');
+    scene.innerHTML = hoardScene();
+    return [scene];
   },
   // The lit wand in the glowing drink, with a few specks of light.
   wand(drink) {

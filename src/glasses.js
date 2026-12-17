@@ -45,6 +45,14 @@ export const GLASSES = {
     outline: ['M22 34 L78 34 L75 87 L25 87 Z', 'M26 80 H74'],
     extra: 'M40 54 L54 51 L57 65 L43 68 Z', // an ice cube
   },
+  // The same glass with one large clear cube that stands above the drink.
+  'rocks-large-ice': {
+    rim: 34,
+    depth: [50, 80],
+    liquid: 'M25 50 L75 50 L73.4 80 L26.6 80 Z',
+    outline: ['M22 34 L78 34 L75 87 L25 87 Z', 'M26 80 H74'],
+    extra: 'M34 47 L50 43 L64 47 L63 70 L49 76 L35 70 Z M34 47 L49 52 L64 47 M49 52 V76',
+  },
   highball: {
     rim: 14,
     depth: [30, 81],
