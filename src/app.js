@@ -219,6 +219,13 @@ function showResult(drink, { animate = true, secret = false } = {}) {
   const effect = EFFECTS.includes(drink.reveal) ? drink.reveal : 'fade';
   const art = drinkArt(drink, { fizz: drink.fizz === true, spread: effect === 'wand' });
   art.append(effectLayer(drink));
+  // "colorShift": the drink starts in the first colour, passes through the second,
+  // and settles in its own "color".
+  if (Array.isArray(drink.colorShift) && drink.colorShift.length === 2) {
+    art.classList.add('color-shift');
+    art.style.setProperty('--shift-from', drink.colorShift[0]);
+    art.style.setProperty('--shift-via', drink.colorShift[1]);
+  }
 
   const actions = secret
     ? [

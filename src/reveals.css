@@ -570,6 +570,16 @@
 /* Room above the glass for the dragon. */
 .result.reveal-dragon .drink-art { margin-top: 5rem; }
 
+/* Colour shift: the liquid fades through the drink's two "colorShift" colours to its
+   own. Works alongside any reveal. Starts once the smoke has cleared, plays once. */
+.result .color-shift .glass-liquid { animation: color-shift 3s ease-in-out 1.8s both; }
+@keyframes color-shift {
+  0%, 10% { fill: var(--shift-from); }
+  50%     { fill: var(--shift-via); }
+  100%    { fill: var(--drink-color); }
+}
+.result.no-reveal .color-shift .glass-liquid { animation: none; }
+
 /* Fizz: small bubbles rising through the liquid of a drink with "fizz": true.
    They start at 1.1s with the rest of the effects. */
 .fizz {
@@ -651,7 +661,8 @@
 /* Phones with "Reduce Motion" turned on get a simple fade and no particles. */
 @media (prefers-reduced-motion: reduce) {
   .reveal-wash, .effect, .result .fizz, .result.reveal-wand::after { display: none; }
-  .result.reveal-wand .glass-liquid, .result.reveal-wand .spread { animation: none; }
+  .result.reveal-wand .glass-liquid, .result.reveal-wand .spread,
+  .result .color-shift .glass-liquid { animation: none; }
   .result .drink-art, .result .reveal-text { animation: fade-in 0.4s ease both; }
   /* The hoard scene is part of the picture, so it stays, without moving. */
   .reveal-hoard .effect { display: block; }

@@ -135,6 +135,7 @@ Drinks appear on the full menu in the order they are listed here.
 | `glass` | Drawn glass shape: `coupe` (the default), `martini`, `flute`, `nick-and-nora`, `rocks`, `rocks-large-ice` or `highball`. `npm test` catches a misspelling; on the page a misspelling falls back to the coupe. |
 | `image` | Optional picture inside `images/`; it replaces the drawn glass once it loads |
 | `color` | Liquid colour of the fallback glass |
+| `colorShift` | Optional: two colours the liquid fades through on the reveal before settling in `color`, e.g. `["#3d5fc2", "#8f66c9"]` for blue, then violet |
 | `reveal` | `fade`, `shimmer`, `bubbles`, `smoke`, `embers`, `float`, `hearts`, `leap`, `wand`, `hoard` or `dragon`. On the full menu, `float`, `hearts`, `leap`, `wand` and `hoard` also show a still frame of the effect on the drink's card; the others show just the glass |
 | `floaters` | For `float` only: pictures in `images/` that hover and bob above the glass, left to right, e.g. `["lychee-peeled.svg", "lychee-unpeeled.svg", "lychee-peeled.svg"]` |
 | `fizz` | `true` adds small bubbles rising through the drink in its glass on the reveal, and still ones on its menu card (for sparkling drinks) |

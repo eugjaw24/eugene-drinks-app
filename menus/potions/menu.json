@@ -33,11 +33,12 @@
       "description": "Vodka, lychee, butterfly pea, lime and rhubarb bitters. A play on the lychee martini.",
       "traits": ["light", "fruity", "floral"],
       "note": "",
-      "color": "#f0cfd9",
+      "color": "#f2a9c6",
+      "colorShift": ["#3d5fc2", "#8f66c9"],
       "reveal": "float",
       "floaters": ["lychee-peeled.svg", "lychee-unpeeled.svg", "lychee-peeled.svg"],
       "effectColor": "#9aa0ab",
-      "revealColor": "#a9adb6"
+      "revealColor": "#8a63b8"
     },
     {
       "id": "lumos-maxima",
