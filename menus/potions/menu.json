@@ -119,11 +119,11 @@
     "start": "q1",
     "expectQuestions": 4,
     "expectPaths": {
-      "lychee-levitation": 4,
-      "lumos-maxima": 4,
+      "lychee-levitation": 3,
+      "lumos-maxima": 3,
       "amortentia": 4,
-      "felix-felicis": 2,
-      "nutty-niffler": 2
+      "felix-felicis": 3,
+      "nutty-niffler": 3
     },
     "questions": [
       { "id": "q1", "text": "Where would we most likely find you?",
@@ -161,18 +161,18 @@
       { "id": "niffler-fun", "text": "Owl or cat?",
         "a": { "label": "Owl", "drink": "nutty-niffler" },
         "b": { "label": "Cat", "drink": "nutty-niffler" } },
-      { "id": "cozy-adventure", "text": "Spiced or fruity?",
-        "a": { "label": "Spiced", "drink": "felix-felicis" },
-        "b": { "label": "Fruity", "drink": "lychee-levitation" } },
+      { "id": "cozy-adventure", "text": "Nutty or spiced?",
+        "a": { "label": "Nutty", "drink": "nutty-niffler" },
+        "b": { "label": "Spiced", "drink": "felix-felicis" } },
       { "id": "dark-zesty", "text": "Trust your luck, or change your fate?",
         "a": { "label": "Trust my luck", "next": "zesty-luck" },
         "b": { "label": "Change my fate", "next": "zesty-fate" } },
-      { "id": "zesty-luck", "text": "Spiced or sparkling?",
-        "a": { "label": "Spiced", "drink": "felix-felicis" },
-        "b": { "label": "Sparkling", "drink": "amortentia" } },
-      { "id": "zesty-fate", "text": "Floral or citrusy?",
+      { "id": "zesty-luck", "text": "Heads or tails?",
+        "a": { "label": "Heads", "drink": "felix-felicis" },
+        "b": { "label": "Tails", "drink": "felix-felicis" } },
+      { "id": "zesty-fate", "text": "Floral or sparkling?",
         "a": { "label": "Floral", "drink": "lychee-levitation" },
-        "b": { "label": "Citrusy", "drink": "lumos-maxima" } }
+        "b": { "label": "Sparkling", "drink": "amortentia" } }
     ]
   }
 }
