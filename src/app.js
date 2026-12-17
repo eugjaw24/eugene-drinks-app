@@ -10,6 +10,7 @@
 import { validateMenu, validateSecret, validateGlasses, indexById, uniformDepth } from './tree.js';
 import { glassSvg, glassRim, glassMiddle, glassSurface } from './glasses.js';
 import { hoardScene, hoardStill } from './hoard.js';
+import { herbsStill } from './herbs.js';
 
 const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
@@ -259,24 +260,34 @@ function showResult(drink, { animate = true, secret = false } = {}) {
 // section at the top and the rest follow under a second heading.
 // Without one (the guest came straight here), it is one plain list, with a
 // shortcut into the quiz at the top for guests who cannot decide.
+// Drinks with a "section" (say "Stay hydrated") are not quiz results; they come last,
+// each section under its own heading.
 function showMenu(picked) {
   const t = text();
   const isQuiz = state.menu.settings.mode === 'quiz';
   const visible = state.menu.drinks.filter((drink) => !drink.secret);
+  const main = visible.filter((drink) => !drink.section);
+  const sections = [...new Set(visible.map((drink) => drink.section).filter(Boolean))];
   const card = (drink) => el('article', 'drink-card', [cardArt(drink), ...drinkDetails(drink, 'h3')]);
   const startQuiz = () => showQuestion(state.menu.quiz.start, 1);
+  const extras = sections.flatMap((section) => [
+    el('h2', 'menu-section-heading', section),
+    el('div', 'menu-list', visible.filter((drink) => drink.section === section).map(card)),
+  ]);
 
   const body = picked
     ? [
         el('h2', 'menu-section-heading', t.yourDrinkHeading || 'Your pick'),
         el('div', 'menu-list menu-list-picked', [card(picked)]),
         el('h2', 'menu-section-heading', t.otherDrinksHeading || 'Other drinks'),
-        el('div', 'menu-list', visible.filter((drink) => drink.id !== picked.id).map(card)),
+        el('div', 'menu-list', main.filter((drink) => drink.id !== picked.id).map(card)),
+        ...extras,
         button(t.retakeButton || 'Take the quiz again', 'link', showIntro),
       ]
     : [
         isQuiz && button(t.sortMeButton || "Can't decide? Take the quiz", 'btn btn-sort', startQuiz),
-        el('div', 'menu-list', visible.map(card)),
+        el('div', 'menu-list', main.map(card)),
+        ...extras,
       ];
 
   state.restore = () => showMenu(picked);
@@ -533,10 +544,11 @@ function dragonLayer(layer, drink) {
 // line up with the glass. Effects without a still here show just the glass.
 
 function cardArt(drink) {
-  const still = STILLS[drink.reveal];
+  const name = drink.still || drink.reveal;
+  const still = STILLS[name];
   const art = drinkArt(drink, { fizz: drink.fizz === true ? 'still' : false });
   if (!still) return art;
-  const layer = el('div', `still still-${drink.reveal}`);
+  const layer = el('div', `still still-${name}`);
   layer.setAttribute('aria-hidden', 'true');
   for (const piece of still(drink)) layer.append(piece);
   art.classList.add('has-still');
@@ -591,6 +603,12 @@ const STILLS = {
       stillPiece('still-clover', 52, surface + 13, 11, 20),
       stillPiece('still-clover', 66, surface + 6, 9, 40),
     ];
+  },
+  // Cucumber, mint and basil floating in still water (see src/herbs.js).
+  herbs() {
+    const scene = el('div', 'still-scene');
+    scene.innerHTML = herbsStill();
+    return [scene];
   },
   // The thief peeking round the glass at the pile of coins.
   hoard() {

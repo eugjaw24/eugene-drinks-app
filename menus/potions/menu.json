@@ -90,6 +90,17 @@
       "revealColor": "#7a4a22"
     },
     {
+      "id": "gillywater",
+      "name": "Gillywater",
+      "section": "Stay hydrated",
+      "glass": "highball",
+      "description": "Spa water with cucumber, mint and basil.",
+      "traits": ["refreshing", "herbal", "alcohol-free"],
+      "note": "Have one between potions.",
+      "color": "#b5dba4",
+      "still": "herbs"
+    },
+    {
       "id": "dragons-blood",
       "name": "Dragon's Blood",
       "glass": "rocks",

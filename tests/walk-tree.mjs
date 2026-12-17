@@ -51,8 +51,9 @@ paths.forEach((path, i) => {
   console.log(`${String(i + 1).padStart(3)}. ${route}  =>  ${names.get(path.drink)}`);
 });
 
-// Start every non-secret drink at 0 so a drink no path reaches shows up as a 0.
-const counts = new Map(menu.drinks.filter((d) => !d.secret).map((d) => [d.id, 0]));
+// Start every quiz drink at 0 so a drink no path reaches shows up as a 0. Secret
+// drinks and drinks in their own menu section are not quiz drinks.
+const counts = new Map(menu.drinks.filter((d) => !d.secret && !d.section).map((d) => [d.id, 0]));
 for (const path of paths) counts.set(path.drink, counts.get(path.drink) + 1);
 
 console.log(`\n${paths.length} paths in total:`);

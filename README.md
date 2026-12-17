@@ -14,6 +14,7 @@ src/app.js              engine: loads a menu, shows the quiz, result and full me
 src/tree.js             menu and quiz rules, shared by the app and the test
 src/glasses.js          the drawn glasses (coupe, martini, flute and so on)
 src/hoard.js            the drawn scene for the "hoard" reveal (use it with the rocks-large-ice glass)
+src/herbs.js            the drawn cucumber and herbs for the "herbs" still
 src/styles.css          base layout (mobile first)
 src/reveals.css         reveal effects: fade, shimmer, bubbles, smoke, embers, float, hearts, leap, wand, hoard, dragon
 src/secret.js           optional secret ball (loaded only when the secret is on)
@@ -141,6 +142,8 @@ Drinks appear on the full menu in the order they are listed here.
 | `fizz` | `true` adds small bubbles rising through the drink in its glass on the reveal, and still ones on its menu card (for sparkling drinks) |
 | `effectColor` | Colour of the reveal particles (for `float`, the sparkles around the floaters) |
 | `revealColor` | Colour the theme uses for its reveal (the potions smoke and cauldron glow); falls back to `color` |
+| `section` | Optional heading, e.g. `"Stay hydrated"`. The drink is listed under it at the bottom of the full menu and is left out of the quiz, so it needs no `reveal` |
+| `still` | Optional: the picture on the menu card, when it should not come from `reveal`. `herbs` floats cucumber, mint and basil in a `highball` |
 | `secret` | `true` hides the drink from the menu and the quiz |
 
 ### quiz

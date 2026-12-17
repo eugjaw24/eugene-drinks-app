@@ -73,6 +73,8 @@ function validateQuiz(quiz, drinks) {
         errors.push(`${where} ends on "${answer.drink}", which is not a drink id.`);
       } else if (hasDrink && drinks.get(answer.drink).secret) {
         errors.push(`${where} ends on secret drink "${answer.drink}"; secret drinks are not quiz results.`);
+      } else if (hasDrink && drinks.get(answer.drink).section) {
+        errors.push(`${where} ends on "${answer.drink}", which has a "section"; those drinks are only on the full menu.`);
       }
     }
   }
