@@ -2,8 +2,8 @@
 // beside it, and a small duck-billed thief on all fours. Used by the "hoard" reveal
 // and its menu still. Drawn in the same 100 x 100 units as the glasses
 // (src/glasses.js), so it lines up with the "rocks-large-ice" glass; it spills past
-// the sides. src/reveals.css moves the groups by class; without animation the thief
-// is perched on the rim, eyeing the coin, which is the still.
+// the sides. src/reveals.css moves the groups by class. With Reduce Motion on,
+// nothing moves and the thief sits perched on the rim, eyeing the coin.
 
 // A coin lying flat, centred on x, y.
 const coin = (x, y, rx = 8) =>
@@ -41,10 +41,23 @@ function thief(id) {
 
 let sceneCount = 0;
 
+const pileCoins = () => PILE.map((c) =>
+  `<g class="pile-coin" style="--n:${c.order};--tx:${c.to[0]}px;--ty:${c.to[1]}px">${c.art}</g>`).join('');
+const iceCoin = () => `<g class="ice-coin">${coin(46, 44.5, 7)}</g>`;
+const svg = (inside) => `<svg class="hoard" viewBox="0 0 100 100" aria-hidden="true">${inside}</svg>`;
+
+// The reveal's scene.
 export function hoardScene() {
-  const pile = PILE.map((c) =>
-    `<g class="pile-coin" style="--n:${c.order};--tx:${c.to[0]}px;--ty:${c.to[1]}px">${c.art}</g>`).join('');
-  return `<svg class="hoard" viewBox="0 0 100 100" aria-hidden="true">${pile}` +
-    `<g class="ice-coin">${coin(46, 44.5, 7)}</g>` +
-    `${thief(`hoard-fur-${++sceneCount}`)}</svg>`;
+  return svg(pileCoins() + iceCoin() + thief(`hoard-fur-${++sceneCount}`));
+}
+
+// The menu still: the thief peeks round the left side of the glass at the pile. It
+// is mirrored to face left, and everything past the glass's edge is cut off, so it
+// looks like the rest of it is behind the glass. The pile moves over to make room.
+export function hoardStill() {
+  const id = `hoard-fur-${++sceneCount}`;
+  return svg(
+    `<clipPath id="${id}-clip"><path d="M-60 0 H21 V34 L24 88 V96 H-60 Z"/></clipPath>` +
+    `<g clip-path="url(#${id}-clip)"><g transform="translate(32 88) scale(-1 1)">${thief(id)}</g></g>` +
+    `<g transform="translate(-18 0)">${pileCoins()}</g>${iceCoin()}`);
 }

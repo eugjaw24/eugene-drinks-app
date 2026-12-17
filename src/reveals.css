@@ -402,6 +402,8 @@
 .hoard .eye-light { fill: #fff; }
 .thief { transform: translate(23px, 35px) rotate(22deg); }
 .thief-size { transform: scale(0.85); }
+/* The menu still places the thief itself (src/hoard.js). */
+.still-scene .thief, .still-scene .thief-size { transform: none; }
 
 .result.reveal-hoard { --heist: 8.8s; }
 .result.reveal-hoard .drink-art { margin-top: 2.5rem; }

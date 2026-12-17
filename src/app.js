@@ -9,7 +9,7 @@
 
 import { validateMenu, validateSecret, validateGlasses, indexById, uniformDepth } from './tree.js';
 import { glassSvg, glassRim, glassMiddle, glassSurface } from './glasses.js';
-import { hoardScene } from './hoard.js';
+import { hoardScene, hoardStill } from './hoard.js';
 
 const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
@@ -592,10 +592,10 @@ const STILLS = {
       stillPiece('still-clover', 66, surface + 6, 9, 40),
     ];
   },
-  // The thief perched on the rim, eyeing the coin on the ice.
+  // The thief peeking round the glass at the pile of coins.
   hoard() {
     const scene = el('div', 'still-scene');
-    scene.innerHTML = hoardScene();
+    scene.innerHTML = hoardStill();
     return [scene];
   },
   // The lit wand in the glowing drink, with a few specks of light.
