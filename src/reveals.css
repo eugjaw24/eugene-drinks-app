@@ -250,6 +250,131 @@
   100%    { opacity: 0; transform: translate(-50%, -50%) translate(var(--cx), 26px) scale(1.6) rotate(var(--spin)); }
 }
 
+/* Wand: the drink starts dark, the wand dips into the middle of it, and its orb
+   pulses three times. Each pulse spreads the drink's colour further out from the
+   tip. One 5.6s story, played once, after which the glow breathes and specks of
+   light rise. Shared beats:
+     0 to 14%      the wand dips in
+     24, 42, 64%   the three pulses: orb and colour grow, and ebb a little between
+     54 to 90%     light swells across the screen and clears
+     78 to 92%     the wand leaves
+   --surface and --middle (of the liquid) are set per glass. */
+.result.reveal-wand { --wand-time: 5.6s; --dark-drink: #2d2838; }
+/* isolation keeps the glow (z-index -1) behind the glass but in front of the page. */
+.result.reveal-wand .drink-art { margin-top: 4rem; isolation: isolate; }
+.result.reveal-wand .glass-liquid { animation: wand-liquid var(--wand-time) ease-in-out 1.1s both; }
+@keyframes wand-liquid {
+  0%, 17%    { fill: var(--dark-drink); }
+  24%, 33%   { fill: color-mix(in srgb, var(--dark-drink) 92%, var(--drink-color)); }
+  42%, 54%   { fill: color-mix(in srgb, var(--dark-drink) 76%, var(--drink-color)); }
+  66%, 100%  { fill: var(--drink-color); }
+}
+/* The colour spreading through the drink, clipped to the liquid (src/glasses.js). */
+.spread { transform-box: fill-box; transform-origin: center; }
+.spread-core { stop-color: #fffbe0; }
+.spread-body { stop-color: var(--drink-color); }
+.spread-edge { stop-color: var(--drink-color); stop-opacity: 0; }
+.result.reveal-wand .spread { animation: wand-spread var(--wand-time) ease-in-out 1.1s both; }
+@keyframes wand-spread {
+  0%, 15%    { transform: scale(0); }
+  24%        { transform: scale(0.25); }
+  33%        { transform: scale(0.2); }
+  42%        { transform: scale(0.48); }
+  54%        { transform: scale(0.41); }
+  66%, 100%  { transform: scale(1.1); }
+}
+.wand, .orb, .wand-glow { position: absolute; left: 50%; top: var(--middle); }
+.wand {
+  width: 66%;
+  aspect-ratio: 10;
+  transform-origin: 0 50%;
+  animation: wand-move var(--wand-time) ease-in-out 1.1s both;
+}
+.wand svg, .still-wand svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wand-wood { fill: #8a5a2e; stroke: var(--ink, #3a2616); stroke-width: 1.1; stroke-linejoin: round; }
+.wand-grain { fill: none; stroke: var(--ink, #3a2616); stroke-width: 0.7; stroke-linecap: round; opacity: 0.6; }
+@keyframes wand-move {
+  0%        { opacity: 0; transform: translate(70px, -70px) translateY(-50%) rotate(-30deg); }
+  8%        { opacity: 1; }
+  14%, 78%  { opacity: 1; transform: translateY(-50%) rotate(-58deg); }
+  92%, 100% { opacity: 0; transform: translate(70px, -70px) translateY(-50%) rotate(-38deg); }
+}
+.orb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 35%, #ffe98f 75%);
+  box-shadow: 0 0 10px 4px rgba(255, 214, 80, 0.9), 0 0 26px 12px rgba(255, 200, 60, 0.45);
+  animation: wand-orb var(--wand-time) ease-in-out 1.1s both;
+}
+@keyframes wand-orb {
+  0%, 14%   { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+  24%       { opacity: 0.9; transform: translate(-50%, -50%) scale(0.9); }
+  33%       { opacity: 0.7; transform: translate(-50%, -50%) scale(0.7); }
+  42%       { opacity: 1; transform: translate(-50%, -50%) scale(1.7); }
+  54%       { opacity: 0.85; transform: translate(-50%, -50%) scale(1.3); }
+  64%       { opacity: 1; transform: translate(-50%, -50%) scale(3); }
+  82%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); }
+}
+/* The light the orb throws around it, which stays on as the drink's own glow. */
+.wand-glow {
+  z-index: -1;
+  width: 130%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 224, 110, 0.75), rgba(255, 208, 80, 0.3) 40%, rgba(255, 208, 80, 0) 68%);
+  animation: wand-glow var(--wand-time) ease-in-out 1.1s both,
+             wand-breathe 2.4s ease-in-out calc(1.1s + var(--wand-time)) infinite alternate;
+}
+@keyframes wand-glow {
+  0%, 16%   { opacity: 0; }
+  24%       { opacity: 0.3; }
+  33%       { opacity: 0.12; }
+  42%       { opacity: 0.6; }
+  54%       { opacity: 0.3; }
+  66%       { opacity: 1; }
+  100%      { opacity: 0.75; }
+}
+@keyframes wand-breathe { from { opacity: 0.75; } to { opacity: 0.45; } }
+/* The third pulse fills the screen: one slow swell of warm light, never a flash.
+   On the section, not the art, because "fixed" only means the screen there. */
+.result.reveal-wand::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 35%, #fffdf0, #ffeaa0 60%, #ffdc78);
+  opacity: 0;
+  animation: wand-flood var(--wand-time) ease-in-out 1.1s both;
+}
+@keyframes wand-flood {
+  0%, 54%   { opacity: 0; }
+  67%       { opacity: 0.8; }
+  90%, 100% { opacity: 0; }
+}
+/* Specks of light, once the drink is lit. */
+.reveal-wand .effect .mote {
+  top: var(--surface);
+  bottom: auto;
+  background: var(--effect-color);
+  box-shadow: 0 0 6px 2px rgba(255, 214, 80, 0.7);
+  animation: wand-mote 3.6s ease-out calc(5.4s + var(--d)) infinite;
+}
+@keyframes wand-mote {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  20%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--drift), -110px) scale(1); }
+}
+/* Shown again without its reveal: the drink is already lit. */
+.result.no-reveal.reveal-wand .glass-liquid,
+.result.no-reveal.reveal-wand .spread { animation: none; }
+.result.no-reveal.reveal-wand::after,
+.no-reveal .wand, .no-reveal .orb { display: none; }
+.no-reveal .wand-glow { animation: wand-breathe 2.4s ease-in-out infinite alternate; }
+.result.no-reveal.reveal-wand .mote { animation-delay: var(--d); }
+
 /* Dragon: a wall of flames roars up across the drink and a dragon of fire climbs
    out of it head first, glows, then bursts into embers. One 7s loop:
      0-8%    the flames grow on the surface
@@ -419,6 +544,17 @@
           mask: var(--clover-shape) center / contain no-repeat;
 }
 
+/* The wand swings around its tip, so --x, --y is the tip rather than the centre. */
+.still > .still-wand { aspect-ratio: 10; transform-origin: 0 50%; transform: translateY(-50%) rotate(-58deg); }
+.still-orb {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 35%, #ffe98f 75%);
+  box-shadow: 0 0 8px 3px rgba(255, 214, 80, 0.9);
+}
+.drink-art.has-still { isolation: isolate; }
+.still-glow { z-index: -1; background: radial-gradient(circle, rgba(255, 224, 110, 0.7), rgba(255, 208, 80, 0.28) 40%, rgba(255, 208, 80, 0) 68%); }
+.still-mote { border-radius: 50%; background: var(--effect-color); }
+
 /* Showing a result again without replaying its reveal (after "Give up" on the secret). */
 .result.no-reveal .reveal-wash { display: none; }
 .result.no-reveal .drink-art,
@@ -426,6 +562,7 @@
 
 /* Phones with "Reduce Motion" turned on get a simple fade and no particles. */
 @media (prefers-reduced-motion: reduce) {
-  .reveal-wash, .effect, .result .fizz { display: none; }
+  .reveal-wash, .effect, .result .fizz, .result.reveal-wand::after { display: none; }
+  .result.reveal-wand .glass-liquid, .result.reveal-wand .spread { animation: none; }
   .result .drink-art, .result .reveal-text { animation: fade-in 0.4s ease both; }
 }

@@ -60,6 +60,12 @@ export function glassSurface(name) {
   return (GLASSES[name] || GLASSES[DEFAULT_GLASS]).depth[0];
 }
 
+// Height of the middle of the liquid, where the "wand" reveal dips its tip.
+export function glassMiddle(name) {
+  const [top, bottom] = (GLASSES[name] || GLASSES[DEFAULT_GLASS]).depth;
+  return (top + bottom) / 2;
+}
+
 // Height of a glass's top edge, from the top of its 100 x 100 box.
 export function glassRim(name) {
   return (GLASSES[name] || GLASSES[DEFAULT_GLASS]).rim;
@@ -68,15 +74,17 @@ export function glassRim(name) {
 // The SVG markup for a glass. An unknown name falls back to the default glass,
 // so a typo in menu.json never breaks the page (npm test reports it instead).
 // With fizz: true, small bubbles rise through the liquid (clipped to its shape).
+// With spread: true, a pool of the drink's colour sits in the middle of the liquid,
+// for a reveal to grow outward (the "wand" reveal).
 // With fizz: 'still', the bubbles sit fixed at spread-out heights (menu cards).
 const FIZZ_BUBBLES = 7;
 let clipCount = 0;
-export function glassSvg(name, { fizz = false } = {}) {
+export function glassSvg(name, { fizz = false, spread = false } = {}) {
   const glass = GLASSES[name] || GLASSES[DEFAULT_GLASS];
   const outline = glass.outline.map((d) => `<path class="glass-outline" d="${d}"/>`).join('');
   const extra = glass.extra ? `<path class="glass-ice" d="${glass.extra}"/>` : '';
   return `<svg class="drink-glass" viewBox="0 0 100 100" aria-hidden="true">` +
-    `<path class="glass-liquid" d="${glass.liquid}"/>${fizz ? fizzBubbles(glass, fizz === 'still') : ''}${extra}${outline}</svg>`;
+    `<path class="glass-liquid" d="${glass.liquid}"/>${spread ? spreadPool(glass) : ''}${fizz ? fizzBubbles(glass, fizz === 'still') : ''}${extra}${outline}</svg>`;
 }
 
 // Still bubbles: fixed spots across the liquid, as [x, share of the depth, radius].
@@ -99,5 +107,21 @@ function fizzBubbles(glass, still = false) {
     bubbles += `<circle class="fizz" cx="${x}" cy="${bottom - 2}" r="${r}" ` +
       `style="--rise:${bottom - top}px;--d:${delay}s;--speed:${speed}s"/>`;
   }
-  return `<clipPath id="${id}"><path d="${glass.liquid}"/></clipPath><g clip-path="url(#${id})">${bubbles}</g>`;
+  return clipToLiquid(glass, id, bubbles);
+}
+
+// A soft-edged circle in the middle of the liquid. Full size it covers the whole
+// drink; src/reveals.css scales it up from nothing.
+function spreadPool(glass) {
+  const id = `liquid-clip-${++clipCount}`;
+  const [top, bottom] = glass.depth;
+  return `<radialGradient id="${id}-fill"><stop class="spread-core" offset="0"/>` +
+    `<stop class="spread-body" offset="0.45"/><stop class="spread-body" offset="0.78"/>` +
+    `<stop class="spread-edge" offset="1"/></radialGradient>` +
+    clipToLiquid(glass, id, `<circle class="spread" cx="50" cy="${(top + bottom) / 2}" r="36" fill="url(#${id}-fill)"/>`);
+}
+
+// Wrap shapes so they only show inside the liquid.
+function clipToLiquid(glass, id, shapes) {
+  return `<clipPath id="${id}"><path d="${glass.liquid}"/></clipPath><g clip-path="url(#${id})">${shapes}</g>`;
 }

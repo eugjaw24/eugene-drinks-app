@@ -8,13 +8,13 @@
 // loaded, and if it ever throws an error the engine switches it off and carries on.
 
 import { validateMenu, validateSecret, validateGlasses, indexById, uniformDepth } from './tree.js';
-import { glassSvg, glassRim, glassSurface } from './glasses.js';
+import { glassSvg, glassRim, glassMiddle, glassSurface } from './glasses.js';
 
 const app = document.getElementById('app');
 const menuBase = (document.body.dataset.menu || 'menus/default').replace(/\/$/, '');
 
 // Reveal effects that src/reveals.css knows how to draw. Anything else falls back to "fade".
-const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts', 'leap', 'dragon'];
+const EFFECTS = ['fade', 'shimmer', 'bubbles', 'smoke', 'embers', 'float', 'hearts', 'leap', 'wand', 'dragon'];
 const PARTICLES = 14;
 // How long the "deciding" beat shows before the reveal, when the menu sets text.brewingText.
 const BREWING_MS = 800;
@@ -216,7 +216,7 @@ function setRevealColor(node, drink) {
 function showResult(drink, { animate = true, secret = false } = {}) {
   const t = text();
   const effect = EFFECTS.includes(drink.reveal) ? drink.reveal : 'fade';
-  const art = drinkArt(drink, { fizz: drink.fizz === true });
+  const art = drinkArt(drink, { fizz: drink.fizz === true, spread: effect === 'wand' });
   art.append(effectLayer(drink));
 
   const actions = secret
@@ -306,11 +306,11 @@ function drinkDetails(drink, headingTag) {
 // The drink picture. A drawn glass in the drink's colour is always underneath;
 // the real image fades in on top once it loads. If the image is missing it is
 // removed, and if it is slow the glass shows until it arrives.
-function drinkArt(drink, { fizz = false } = {}) {
+function drinkArt(drink, { fizz = false, spread = false } = {}) {
   const art = el('div', 'drink-art');
   art.style.setProperty('--drink-color', drink.color || '#a07a4a');
   art.style.setProperty('--effect-color', drink.effectColor || drink.color || '#a07a4a');
-  art.innerHTML = glassSvg(drink.glass, { fizz });
+  art.innerHTML = glassSvg(drink.glass, { fizz, spread });
 
   const url = imageUrl(drink);
   if (url) {
@@ -335,6 +335,7 @@ function effectLayer(drink) {
   if (drink.reveal === 'float') return floatLayer(layer, drink);
   if (drink.reveal === 'hearts') return heartsLayer(layer, drink);
   if (drink.reveal === 'leap') return leapLayer(layer, drink);
+  if (drink.reveal === 'wand') return wandLayer(layer, drink);
   if (drink.reveal === 'dragon') return dragonLayer(layer, drink);
   for (let i = 0; i < PARTICLES; i++) {
     const p = document.createElement('span');
@@ -431,6 +432,34 @@ function leapLayer(layer, drink) {
     clover.style.setProperty('--cx', `${rand(-8, 8)}px`);
     clover.style.setProperty('--spin', `${rand(-50, 50)}deg`);
     layer.append(clover);
+  }
+  return layer;
+}
+
+// The "wand" reveal: the drink starts dark. A wooden wand dips into the middle of
+// it and the orb at its tip pulses three times. With each pulse the orb grows and
+// its light spreads further through the drink, until the whole drink is its own
+// colour. The wand leaves and specks of light drift up.
+// The story plays once (the light should not keep flooding the screen); only the
+// glow and the specks loop. The wand is drawn lying flat with its tip at the left
+// edge, so the CSS can swing it around its tip.
+const WAND_MOTES = 9;
+const WAND_SVG =
+  '<svg viewBox="0 0 100 10"><path class="wand-wood" d="M1 4.2 L64 2.8 Q66 1.4 68 2.8 L96 1.8 Q99 5 96 8.2 L68 7.2 Q66 8.6 64 7.2 L1 5.8 Z"/>' +
+  '<path class="wand-grain" d="M74 2.8 V7.2 M79 2.6 V7.4 M84 2.4 V7.6 M12 5 H40"/></svg>';
+function wandLayer(layer, drink) {
+  layer.style.setProperty('--surface', `${glassSurface(drink.glass)}%`);
+  layer.style.setProperty('--middle', `${glassMiddle(drink.glass)}%`);
+  const wand = el('div', 'wand');
+  wand.innerHTML = WAND_SVG;
+  layer.append(el('div', 'wand-glow'), wand, el('div', 'orb'));
+  for (let i = 0; i < WAND_MOTES; i++) {
+    const mote = el('span', 'mote');
+    mote.style.setProperty('--x', `${rand(32, 68)}%`);
+    mote.style.setProperty('--s', `${rand(4, 8)}px`);
+    mote.style.setProperty('--d', `${rand(0, 3.5)}s`);
+    mote.style.setProperty('--drift', `${rand(-26, 26)}px`);
+    layer.append(mote);
   }
   return layer;
 }
@@ -547,6 +576,18 @@ const STILLS = {
       stillPiece('still-clover', 35, surface + 7, 10, -15),
       stillPiece('still-clover', 52, surface + 13, 11, 20),
       stillPiece('still-clover', 66, surface + 6, 9, 40),
+    ];
+  },
+  // The lit wand in the glowing drink, with a few specks of light.
+  wand(drink) {
+    const surface = glassSurface(drink.glass);
+    const middle = glassMiddle(drink.glass);
+    const wand = stillPiece('still-wand', 50, middle, 66);
+    wand.innerHTML = WAND_SVG;
+    return [
+      stillPiece('still-glow', 50, middle, 88), wand, stillPiece('still-orb', 50, middle, 11),
+      stillPiece('still-mote', 36, surface - 17, 3), stillPiece('still-mote', 43, surface - 26, 2.2),
+      stillPiece('still-mote', 30, surface - 28, 2.4),
     ];
   },
 };
