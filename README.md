@@ -14,7 +14,7 @@ src/app.js              engine: loads a menu, shows the quiz, result and full me
 src/tree.js             menu and quiz rules, shared by the app and the test
 src/glasses.js          the drawn glasses (coupe, martini, flute and so on)
 src/styles.css          base layout (mobile first)
-src/reveals.css         reveal effects: fade, shimmer, bubbles, smoke, embers, float, hearts, leap, wither, dragon
+src/reveals.css         reveal effects: fade, shimmer, bubbles, smoke, embers, float, hearts, leap, dragon
 src/secret.js           optional secret ball (loaded only when the secret is on)
 src/secret.css          its styles (also loaded only when the secret is on)
 menus/potions/
@@ -46,8 +46,9 @@ npm test
 ```
 
 This checks `menu.json` for mistakes (bad ids, loops, unreachable questions),
-prints every path through the quiz, and, because `quiz.expectEqual` is `true`,
-fails unless every drink is reached by the same number of paths.
+prints every path through the quiz, and fails unless the quiz matches the checks it
+sets for itself: 4 questions on every path, and the number of paths per drink listed
+in `quiz.expectPaths` (see "quiz" below).
 Run it after every quiz edit. To check another menu: `node tests/walk-tree.mjs menus/<name>`.
 
 ## Editing menu.json
@@ -102,7 +103,7 @@ secret ball: `hint` (text under the big ball), `giveUpLink`, `secretResultLead`,
 `secretBackLink`. Example:
 
 ```json
-"seeAllLink": "Not your potion? See all four",
+"seeAllLink": "Not your potion? See all",
 ```
 
 ### drinks
@@ -115,7 +116,7 @@ Drinks appear on the full menu in the order they are listed here.
   "name": "Amortentia",
   "glass": "flute",
   "description": "Gin, guava and hibiscus syrup, topped with sparkling wine.",
-  "traits": ["light", "zesty", "bubbly", "romantic"],
+  "traits": ["light", "fruity", "bubbly", "romantic"],
   "note": "",
   "color": "#e8577a",
   "reveal": "hearts",
@@ -133,7 +134,7 @@ Drinks appear on the full menu in the order they are listed here.
 | `glass` | Drawn glass shape: `coupe` (the default), `martini`, `flute`, `nick-and-nora`, `rocks` or `highball`. `npm test` catches a misspelling; on the page a misspelling falls back to the coupe. |
 | `image` | Optional picture inside `images/`; it replaces the drawn glass once it loads |
 | `color` | Liquid colour of the fallback glass |
-| `reveal` | `fade`, `shimmer`, `bubbles`, `smoke`, `embers`, `float`, `hearts`, `leap`, `wither` or `dragon`. On the full menu, `float`, `hearts`, `leap` and `wither` also show a still frame of the effect on the drink's card; the others show just the glass |
+| `reveal` | `fade`, `shimmer`, `bubbles`, `smoke`, `embers`, `float`, `hearts`, `leap` or `dragon`. On the full menu, `float`, `hearts` and `leap` also show a still frame of the effect on the drink's card; the others show just the glass |
 | `floaters` | For `float` only: pictures in `images/` that hover and bob above the glass, left to right, e.g. `["lychee-peeled.svg", "lychee-unpeeled.svg", "lychee-peeled.svg"]` |
 | `fizz` | `true` adds small bubbles rising through the drink in its glass on the reveal, and still ones on its menu card (for sparkling drinks) |
 | `effectColor` | Colour of the reveal particles (for `float`, the sparkles around the floaters) |
@@ -146,13 +147,21 @@ Drinks appear on the full menu in the order they are listed here.
 An answer either goes to another question with `"next"` or ends on a drink with `"drink"`:
 
 ```json
-{ "id": "lychee-twist", "text": "Bubbles or bitterness?",
-  "a": { "label": "Bubbles", "drink": "amortentia" },
-  "b": { "label": "Bitterness", "drink": "draught-of-living-death" } }
+{ "id": "zesty-fate", "text": "Floral or citrusy?",
+  "a": { "label": "Floral", "drink": "lychee-levitation" },
+  "b": { "label": "Citrusy", "drink": "lumos-maxima" } }
 ```
 
 To reword a question, change only `text` or a `label`. To change where an answer
 leads, change its `next` or `drink`, then run `npm test`.
+
+Optional checks, used only by `npm test`:
+
+| Field | Meaning |
+| --- | --- |
+| `expectQuestions` | Every path must have exactly this many questions |
+| `expectPaths` | How many paths should end on each drink. More paths means a drink comes up more often, so this is where popular drinks get their weight |
+| `expectEqual` | `true` means every drink must get the same number of paths |
 
 ## Publishing
 
