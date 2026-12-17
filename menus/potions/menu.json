@@ -126,9 +126,9 @@
       "nutty-niffler": 2
     },
     "questions": [
-      { "id": "q1", "text": "Dark or light?",
-        "a": { "label": "Dark", "next": "q2-dark" },
-        "b": { "label": "Light", "next": "q2-light" } },
+      { "id": "q1", "text": "Where would we most likely find you?",
+        "a": { "label": "Stargazing on the tower", "next": "q2-dark" },
+        "b": { "label": "Flying on a broom", "next": "q2-light" } },
 
       { "id": "q2-light", "text": "Playful or calm?",
         "a": { "label": "Playful", "next": "light-playful" },
@@ -136,8 +136,8 @@
       { "id": "light-playful", "text": "Follow your heart, or follow a hunch?",
         "a": { "label": "Follow my heart", "next": "amortentia-fun" },
         "b": { "label": "Follow a hunch", "next": "playful-hunch" } },
-      { "id": "amortentia-fun", "text": "Broomstick or Floo powder?",
-        "a": { "label": "Broomstick", "drink": "amortentia" },
+      { "id": "amortentia-fun", "text": "Portkey or Floo powder?",
+        "a": { "label": "Portkey", "drink": "amortentia" },
         "b": { "label": "Floo powder", "drink": "amortentia" } },
       { "id": "playful-hunch", "text": "Fruity or zingy?",
         "a": { "label": "Fruity", "drink": "lychee-levitation" },
